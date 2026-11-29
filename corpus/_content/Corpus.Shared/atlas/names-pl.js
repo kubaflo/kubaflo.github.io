@@ -4,7 +4,7 @@
 
 const ORD_ROMAN = { first: 'I', second: 'II', third: 'III', fourth: 'IV', fifth: 'V', sixth: 'VI', seventh: 'VII', eighth: 'VIII', ninth: 'IX', tenth: 'X', eleventh: 'XI', twelfth: 'XII' };
 const SIDE_PL = { left: { m: 'lewy', f: 'lewa', n: 'lewe', p: 'lewe' }, right: { m: 'prawy', f: 'prawa', n: 'prawe', p: 'prawe' } };
-const SIDE_LA = { left: { m: 'sinister', f: 'sinistra', n: 'sinistrum' }, right: { m: 'dexter', f: 'dextra', n: 'dextrum' } };
+const SIDE_LA = { left: { m: 'sinister', f: 'sinistra', n: 'sinistrum', pm: 'sinistri', pf: 'sinistrae', pn: 'sinistra' }, right: { m: 'dexter', f: 'dextra', n: 'dextrum', pm: 'dextri', pf: 'dextrae', pn: 'dextra' } };
 
 // Whole structures. Muscles carry genitive forms for "head/part of ..." names.
 const D = {
@@ -267,8 +267,8 @@ const D = {
   'putamen': ['Skorupa', 'f', 'Putamen', 'n'], 'globus pallidus': ['Gałka blada', 'f', 'Globus pallidus', 'm'],
   'caudate nucleus': ['Jądro ogoniaste', 'n', 'Nucleus caudatus', 'm'], 'insula': ['Wyspa', 'f', 'Insula', 'f'],
   'corpus callosum': ['Ciało modzelowate', 'n', 'Corpus callosum', 'n'], 'fornix of forebrain': ['Sklepienie', 'n', 'Fornix', 'm'],
-  'optic chiasm': ['Skrzyżowanie wzrokowe', 'n', 'Chiasma opticum', 'n'], 'optic nerve': ['Nerw wzrokowy', 'm', 'Nervus opticus', 'm'],
-  'optic tract': ['Pasmo wzrokowe', 'n', 'Tractus opticus', 'm'], 'trochlear nerve': ['Nerw bloczkowy', 'm', 'Nervus trochlearis', 'm'],
+  'optic chiasm': ['Skrzyżowanie wzrokowe', 'n', 'Chiasma opticum', 'n'], 'optic nerve': ['Nerw wzrokowy (II)', 'm', 'Nervus opticus', 'm'],
+  'optic tract': ['Pasmo wzrokowe', 'n', 'Tractus opticus', 'm'], 'trochlear nerve': ['Nerw bloczkowy (IV)', 'm', 'Nervus trochlearis', 'm'],
   'ophthalmic nerve': ['Nerw oczny', 'm', 'Nervus ophthalmicus', 'm'], 'frontal nerve': ['Nerw czołowy', 'm', 'Nervus frontalis', 'm'],
   'lacrimal nerve': ['Nerw łzowy', 'm', 'Nervus lacrimalis', 'm'], 'nasociliary nerve': ['Nerw nosowo-rzęskowy', 'm', 'Nervus nasociliaris', 'm'],
   'occipital lobe': ['Płat potyliczny', 'm', 'Lobus occipitalis', 'm'], 'lateral ventricle': ['Komora boczna', 'f', 'Ventriculus lateralis', 'm'],
@@ -280,6 +280,15 @@ const D = {
   'angular gyrus': ['Zakręt kątowy', 'm', 'Gyrus angularis', 'm'], 'supramarginal gyrus': ['Zakręt nadbrzeżny', 'm', 'Gyrus supramarginalis', 'm'],
   'fusiform gyrus': ['Zakręt wrzecionowaty', 'm', 'Gyrus fusiformis', 'm'], 'parahippocampal gyrus': ['Zakręt przyhipokampowy', 'm', 'Gyrus parahippocampalis', 'm'],
   'superior parietal lobule': ['Płacik ciemieniowy górny', 'm', 'Lobulus parietalis superior', 'm'],
+  'superior colliculus': ['Wzgórek górny', 'm', 'Colliculus superior', 'm'], 'inferior colliculus': ['Wzgórek dolny', 'm', 'Colliculus inferior', 'm'],
+  'brachium of superior colliculus': ['Ramię wzgórka górnego', 'n', 'Brachium colliculi superioris', 'n'], 'brachium of inferior colliculus': ['Ramię wzgórka dolnego', 'n', 'Brachium colliculi inferioris', 'n'],
+  'central canal of spinal cord': ['Kanał środkowy rdzenia kręgowego', 'm', 'Canalis centralis', 'm'], 'cerebral aqueduct': ['Wodociąg mózgu', 'm', 'Aqueductus mesencephali', 'm'],
+  'commissure of fornix of forebrain': ['Spoidło sklepienia', 'n', 'Commissura fornicis', 'f'], 'choroid plexus of cerebral hemisphere': ['Splot naczyniówkowy komory bocznej', 'm', 'Plexus choroideus ventriculi lateralis', 'm'],
+  'mammillary body': ['Ciało suteczkowate', 'n', 'Corpus mammillare', 'n'], 'stria medullaris of thalamus': ['Prążek rdzenny wzgórza', 'm', 'Stria medullaris thalami', 'f'],
+  'orbital gyrus': ['Zakręty oczodołowe', 'p', 'Gyri orbitales', 'pm'], 'septum of telencephalon': ['Przegroda przezroczysta', 'f', 'Septum pellucidum', 'n'],
+  'anterior part of superior temporal gyrus': ['Część przednia zakrętu skroniowego górnego', 'f', 'Pars anterior gyri temporalis superioris', 'f'],
+  'posterior part of superior temporal gyrus': ['Część tylna zakrętu skroniowego górnego', 'f', 'Pars posterior gyri temporalis superioris', 'f'],
+  'tentorium cerebelli': ['Namiot móżdżku', 'm', 'Tentorium cerebelli', 'n'],
   'white matter of cerebral hemisphere': ['Istota biała półkuli mózgu', 'f', 'Substantia alba hemispherii', 'f'],
 
   // --- heart & great vessels ---
@@ -288,6 +297,91 @@ const D = {
   'wall of atrium': ['Ściana przedsionka', 'f', 'Paries atrii', 'm'], 'wall of ventricle': ['Ściana komory serca', 'f', 'Paries ventriculi', 'm'],
   'brachiocephalic artery': ['Pień ramienno-głowowy', 'm', 'Truncus brachiocephalicus', 'm'], 'basilar artery': ['Tętnica podstawna', 'f', 'Arteria basilaris', 'f'],
   'azygos vein': ['Żyła nieparzysta', 'f', 'Vena azygos', 'f'],
+};
+
+
+// Nerves (Z-Anatomy). Latin plural genders: pm, pf, pn.
+Object.assign(D, {
+  'spinal cord': ['Rdzeń kręgowy', 'm', 'Medulla spinalis', 'f'], 'cauda equina': ['Ogon koński', 'm', 'Cauda equina', 'f'],
+  'spinal ganglion': ['Zwoje rdzeniowe', 'p', 'Ganglia spinalia', 'pn'],
+  'olfactory nerve': ['Nerw węchowy (I)', 'm', 'Nervus olfactorius', 'm'], 'oculomotor nerve': ['Nerw okoruchowy (III)', 'm', 'Nervus oculomotorius', 'm'],
+  'trigeminal nerve': ['Nerw trójdzielny (V)', 'm', 'Nervus trigeminus', 'm'], 'abducens nerve': ['Nerw odwodzący (VI)', 'm', 'Nervus abducens', 'm'],
+  'facial nerve': ['Nerw twarzowy (VII)', 'm', 'Nervus facialis', 'm'], 'vestibulocochlear nerve': ['Nerw przedsionkowo-ślimakowy (VIII)', 'm', 'Nervus vestibulocochlearis', 'm'],
+  'glossopharyngeal nerve': ['Nerw językowo-gardłowy (IX)', 'm', 'Nervus glossopharyngeus', 'm'], 'vagus nerve': ['Nerw błędny (X)', 'm', 'Nervus vagus', 'm'],
+  'accessory nerve': ['Nerw dodatkowy (XI)', 'm', 'Nervus accessorius', 'm'], 'hypoglossal nerve': ['Nerw podjęzykowy (XII)', 'm', 'Nervus hypoglossus', 'm'],
+  'cochlear nerve': ['Nerw ślimakowy', 'm', 'Nervus cochlearis', 'm'], 'vestibular nerve': ['Nerw przedsionkowy', 'm', 'Nervus vestibularis', 'm'],
+  'chorda tympani': ['Struna bębenkowa', 'f', 'Chorda tympani', 'f'], 'maxillary nerve': ['Nerw szczękowy', 'm', 'Nervus maxillaris', 'm'],
+  'buccal nerve': ['Nerw policzkowy', 'm', 'Nervus buccalis', 'm'], 'inferior alveolar nerve': ['Nerw zębodołowy dolny', 'm', 'Nervus alveolaris inferior', 'm'],
+  'lingual nerve': ['Nerw językowy', 'm', 'Nervus lingualis', 'm'], 'mental nerve': ['Nerw bródkowy', 'm', 'Nervus mentalis', 'm'],
+  'nerve to mylohyoid muscle': ['Nerw żuchwowo-gnykowy', 'm', 'Nervus mylohyoideus', 'm'],
+  'anterior root of spinal nerve': ['Korzenie przednie nerwów rdzeniowych', 'p', 'Radices anteriores nervorum spinalium', 'pf'],
+  'posterior root of spinal nerve': ['Korzenie tylne nerwów rdzeniowych', 'p', 'Radices posteriores nervorum spinalium', 'pf'],
+  'intercostal nerves': ['Nerwy międzyżebrowe', 'p', 'Nervi intercostales', 'pm'],
+  'sympathetic trunk': ['Pień współczulny', 'm', 'Truncus sympathicus', 'm'], 'ganglia of sympathetic trunk': ['Zwoje pnia współczulnego', 'p', 'Ganglia trunci sympathici', 'pn'],
+  'sympathetic nerves': ['Nerwy współczulne', 'p', 'Nervi sympathici', 'pm'],
+  'roots of brachial plexus': ['Korzenie splotu ramiennego', 'p', 'Radices plexus brachialis', 'pf'],
+  'superior trunk of brachial plexus': ['Pień górny splotu ramiennego', 'm', 'Truncus superior plexus brachialis', 'm'],
+  'middle trunk of brachial plexus': ['Pień środkowy splotu ramiennego', 'm', 'Truncus medius plexus brachialis', 'm'],
+  'inferior trunk of brachial plexus': ['Pień dolny splotu ramiennego', 'm', 'Truncus inferior plexus brachialis', 'm'],
+  'posterior cord of brachial plexus': ['Pęczek tylny splotu ramiennego', 'm', 'Fasciculus posterior plexus brachialis', 'm'],
+  'dorsal scapular nerve': ['Nerw grzbietowy łopatki', 'm', 'Nervus dorsalis scapulae', 'm'], 'long thoracic nerve': ['Nerw piersiowy długi', 'm', 'Nervus thoracicus longus', 'm'],
+  'subclavian nerve': ['Nerw podobojczykowy', 'm', 'Nervus subclavius', 'm'], 'suprascapular nerve': ['Nerw nadłopatkowy', 'm', 'Nervus suprascapularis', 'm'],
+  'lateral pectoral nerve': ['Nerw piersiowy boczny', 'm', 'Nervus pectoralis lateralis', 'm'], 'medial pectoral nerve': ['Nerw piersiowy przyśrodkowy', 'm', 'Nervus pectoralis medialis', 'm'],
+  'superior subscapular nerve': ['Nerw podłopatkowy górny', 'm', 'Nervus subscapularis superior', 'm'], 'inferior subscapular nerve': ['Nerw podłopatkowy dolny', 'm', 'Nervus subscapularis inferior', 'm'],
+  'thoracodorsal nerve': ['Nerw piersiowo-grzbietowy', 'm', 'Nervus thoracodorsalis', 'm'], 'axillary nerve': ['Nerw pachowy', 'm', 'Nervus axillaris', 'm'],
+  'superior lateral brachial cutaneous nerve': ['Nerw skórny boczny górny ramienia', 'm', 'Nervus cutaneus brachii lateralis superior', 'm'],
+  'inferior lateral brachial cutaneous nerve': ['Nerw skórny boczny dolny ramienia', 'm', 'Nervus cutaneus brachii lateralis inferior', 'm'],
+  'medial brachial cutaneous nerve': ['Nerw skórny przyśrodkowy ramienia', 'm', 'Nervus cutaneus brachii medialis', 'm'],
+  'medial antebrachial cutaneous nerve': ['Nerw skórny przyśrodkowy przedramienia', 'm', 'Nervus cutaneus antebrachii medialis', 'm'],
+  'lateral antebrachial cutaneous nerve': ['Nerw skórny boczny przedramienia', 'm', 'Nervus cutaneus antebrachii lateralis', 'm'],
+  'posterior antebrachial cutaneous nerve': ['Nerw skórny tylny przedramienia', 'm', 'Nervus cutaneus antebrachii posterior', 'm'],
+  'musculocutaneous nerve': ['Nerw mięśniowo-skórny', 'm', 'Nervus musculocutaneus', 'm'], 'radial nerve': ['Nerw promieniowy', 'm', 'Nervus radialis', 'm'],
+  'median nerve': ['Nerw pośrodkowy', 'm', 'Nervus medianus', 'm'], 'ulnar nerve': ['Nerw łokciowy', 'm', 'Nervus ulnaris', 'm'],
+  'anterior interosseous nerve of forearm': ['Nerw międzykostny przedni przedramienia', 'm', 'Nervus interosseus antebrachii anterior', 'm'],
+  'posterior interosseous nerve of forearm': ['Nerw międzykostny tylny przedramienia', 'm', 'Nervus interosseus antebrachii posterior', 'm'],
+  'communicating branch of median nerve with ulnar nerve': ['Gałąź łącząca nerwu pośrodkowego z nerwem łokciowym', 'f', 'Ramus communicans cum nervo ulnari', 'm'],
+  'iliohypogastric nerve': ['Nerw biodrowo-podbrzuszny', 'm', 'Nervus iliohypogastricus', 'm'], 'ilio-inguinal nerve': ['Nerw biodrowo-pachwinowy', 'm', 'Nervus ilioinguinalis', 'm'],
+  'genitofemoral nerve': ['Nerw płciowo-udowy', 'm', 'Nervus genitofemoralis', 'm'], 'lateral femoral cutaneous nerve': ['Nerw skórny boczny uda', 'm', 'Nervus cutaneus femoris lateralis', 'm'],
+  'femoral nerve': ['Nerw udowy', 'm', 'Nervus femoralis', 'm'], 'obturator nerve': ['Nerw zasłonowy', 'm', 'Nervus obturatorius', 'm'],
+  'saphenous nerve': ['Nerw udowo-goleniowy', 'm', 'Nervus saphenus', 'm'], 'superior gluteal nerve': ['Nerw pośladkowy górny', 'm', 'Nervus gluteus superior', 'm'],
+  'nerve to piriformis muscle': ['Nerw mięśnia gruszkowatego', 'm', 'Nervus musculi piriformis', 'm'],
+  'nerve to quadratus femoris muscle': ['Nerw mięśnia czworobocznego uda', 'm', 'Nervus musculi quadrati femoris', 'm'],
+  'posterior femoral cutaneous nerve': ['Nerw skórny tylny uda', 'm', 'Nervus cutaneus femoris posterior', 'm'], 'pudendal nerve': ['Nerw sromowy', 'm', 'Nervus pudendus', 'm'],
+  'sciatic nerve': ['Nerw kulszowy', 'm', 'Nervus ischiadicus', 'm'], 'tibial nerve': ['Nerw piszczelowy', 'm', 'Nervus tibialis', 'm'],
+  'common fibular nerve': ['Nerw strzałkowy wspólny', 'm', 'Nervus fibularis communis', 'm'], 'deep fibular nerve': ['Nerw strzałkowy głęboki', 'm', 'Nervus fibularis profundus', 'm'],
+  'superficial fibular nerve': ['Nerw strzałkowy powierzchowny', 'm', 'Nervus fibularis superficialis', 'm'],
+  'medial sural cutaneous nerve': ['Nerw skórny przyśrodkowy łydki', 'm', 'Nervus cutaneus surae medialis', 'm'], 'sural nerve': ['Nerw łydkowy', 'm', 'Nervus suralis', 'm'],
+  'medial plantar nerve': ['Nerw podeszwowy przyśrodkowy', 'm', 'Nervus plantaris medialis', 'm'], 'lateral plantar nerve': ['Nerw podeszwowy boczny', 'm', 'Nervus plantaris lateralis', 'm'],
+  'medial dorsal cutaneous nerve of foot': ['Nerw skórny grzbietowy przyśrodkowy stopy', 'm', 'Nervus cutaneus dorsalis medialis', 'm'],
+  'intermediate dorsal cutaneous nerve of foot': ['Nerw skórny grzbietowy pośredni stopy', 'm', 'Nervus cutaneus dorsalis intermedius', 'm'],
+});
+// "<branch> of <nerve>": Polish/Latin branch name + nerve genitive.
+const BRANCH = {
+  'muscular branches': ['Gałęzie mięśniowe', 'Rami musculares'], 'anterior branch': ['Gałąź przednia', 'Ramus anterior'], 'posterior branch': ['Gałąź tylna', 'Ramus posterior'],
+  'deep branch': ['Gałąź głęboka', 'Ramus profundus'], 'superficial branch': ['Gałąź powierzchowna', 'Ramus superficialis'], 'dorsal branch': ['Gałąź grzbietowa', 'Ramus dorsalis'],
+  'palmar branch': ['Gałąź dłoniowa', 'Ramus palmaris'], 'meningeal branch': ['Gałąź oponowa', 'Ramus meningeus'],
+  'anterior division': ['Gałąź przednia', 'Divisio anterior'], 'posterior division': ['Gałąź tylna', 'Divisio posterior'],
+  'common palmar digital branches': ['Nerwy palcowe dłoniowe wspólne', 'Nervi digitales palmares communes'], 'proper palmar digital branches': ['Nerwy palcowe dłoniowe właściwe', 'Nervi digitales palmares proprii'],
+  'dorsal digital branches': ['Nerwy palcowe grzbietowe', 'Nervi digitales dorsales'],
+  'common plantar digital branches': ['Nerwy palcowe podeszwowe wspólne', 'Nervi digitales plantares communes'], 'proper plantar digital branches': ['Nerwy palcowe podeszwowe właściwe', 'Nervi digitales plantares proprii'],
+  'anterior cutaneous branches': ['Gałęzie skórne przednie', 'Rami cutanei anteriores'], 'femoral branch': ['Gałąź udowa', 'Ramus femoralis'], 'genital branch': ['Gałąź płciowa', 'Ramus genitalis'],
+  'infrapatellar branch': ['Gałąź podrzepkowa', 'Ramus infrapatellaris'], 'medial crural cutaneous branches': ['Gałęzie skórne przyśrodkowe goleni', 'Rami cutanei cruris mediales'],
+  'sural communicating branch': ['Gałąź łącząca strzałkowa', 'Ramus communicans fibularis'],
+  'anterior root': ['Korzeń przedni', 'Radix anterior'], 'posterior root': ['Korzeń tylny', 'Radix posterior'],
+  'motor root': ['Korzeń ruchowy', 'Radix motoria'], 'sensory root': ['Korzeń czuciowy', 'Radix sensoria'],
+};
+const NERVE_GEN = {
+  'radial nerve': ['nerwu promieniowego', 'nervi radialis'], 'ulnar nerve': ['nerwu łokciowego', 'nervi ulnaris'], 'median nerve': ['nerwu pośrodkowego', 'nervi mediani'],
+  'axillary nerve': ['nerwu pachowego', 'nervi axillaris'], 'medial antebrachial cutaneous nerve': ['nerwu skórnego przyśrodkowego przedramienia', 'nervi cutanei antebrachii medialis'],
+  'obturator nerve': ['nerwu zasłonowego', 'nervi obturatorii'], 'femoral nerve': ['nerwu udowego', 'nervi femoralis'], 'saphenous nerve': ['nerwu udowo-goleniowego', 'nervi sapheni'],
+  'genitofemoral nerve': ['nerwu płciowo-udowego', 'nervi genitofemoralis'], 'deep fibular nerve': ['nerwu strzałkowego głębokiego', 'nervi fibularis profundi'],
+  'superficial fibular nerve': ['nerwu strzałkowego powierzchownego', 'nervi fibularis superficialis'], 'common fibular nerve': ['nerwu strzałkowego wspólnego', 'nervi fibularis communis'],
+  'lateral plantar nerve': ['nerwu podeszwowego bocznego', 'nervi plantaris lateralis'], 'medial plantar nerve': ['nerwu podeszwowego przyśrodkowego', 'nervi plantaris medialis'],
+  'mandibular nerve': ['nerwu żuchwowego', 'nervi mandibularis'], 'maxillary nerve': ['nerwu szczękowego', 'nervi maxillaris'], 'trigeminal nerve': ['nerwu trójdzielnego', 'nervi trigemini'],
+  'posterior femoral cutaneous nerve': ['nerwu skórnego tylnego uda', 'nervi cutanei femoris posterioris'],
+  'superior trunk of brachial plexus': ['pnia górnego splotu ramiennego', 'trunci superioris plexus brachialis'],
+  'middle trunk of brachial plexus': ['pnia środkowego splotu ramiennego', 'trunci medii plexus brachialis'],
+  'inferior trunk of brachial plexus': ['pnia dolnego splotu ramiennego', 'trunci inferioris plexus brachialis'],
 };
 
 const PARTS = { // "X of <muscle>" -> Polish/Latin pattern (uses muscle genitive)
@@ -335,6 +429,14 @@ export function translate(en) {
     if (m && PARTS[m[1]] && D[m[2]] && D[m[2]][4]) {
       const mu = D[m[2]];
       r = { pl: `${PARTS[m[1]][0]} ${mu[4]}${side ? (side === 'left' ? ' lewego' : ' prawego') : ''}`, la: `${PARTS[m[1]][1]} ${mu[5]}${side ? (side === 'left' ? ' sinistri' : ' dextri') : ''}` };
+    }
+  }
+  // branches of nerves
+  if (!r) {
+    const m = base.match(/^(.+?) of (.+)$/);
+    if (m && BRANCH[m[1]] && NERVE_GEN[m[2]]) {
+      const b = BRANCH[m[1]], n = NERVE_GEN[m[2]];
+      r = { pl: `${b[0]} ${n[0]}${side ? (side === 'left' ? ' lewego' : ' prawego') : ''}`, la: `${b[1]} ${n[1]}${side ? (side === 'left' ? ' sinistri' : ' dextri') : ''}` };
     }
   }
   // vertebrae

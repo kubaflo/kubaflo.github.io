@@ -6,3 +6,10 @@ Source: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/ (release 4.0, is-a OB
 
 Changes: parts grouped into six layers, re-oriented (Y up, metres), simplified with meshoptimizer and stored as
 meshopt-compressed glTF (`tools/build-models.mjs`). These derived models are shared under the same licence.
+
+## Nerves
+
+The peripheral nerves, cranial nerves, spinal cord and sympathetic trunk in `nervous.glb` are derived from
+**Z-Anatomy – The libre 3D atlas of anatomy**, licensed under CC BY-SA 4.0 (https://github.com/Z-Anatomy/Models-of-human-anatomy),
+itself based on BodyParts3D. Changes: exported from Blender (`tools/zanat-export.py`), thickened for on-screen reading and warped onto
+the BodyParts3D skeleton used here (`tools/zanat-align.py`). The brain in the same layer is BodyParts3D.
