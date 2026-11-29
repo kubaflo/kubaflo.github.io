@@ -1,0 +1,50 @@
+// Bridge between Blazor (AtlasService.cs) and the three.js atlas. One atlas per app; the canvas lives in MainLayout.
+import { createAtlas } from './atlas.js';
+import { translate } from './names-pl.js';
+
+const BASE = '_content/Corpus.Shared/';
+let atlas = null, dotnet = null, meta = null;
+
+export async function init(canvas, ref, layers) {
+  dotnet = ref;
+  meta ??= await (await fetch(BASE + 'models/meta.json')).json();
+  atlas = await createAtlas(canvas, {
+    base: BASE,
+    initialLayers: layers,
+    onPick: (p, fromTap) => dotnet.invokeMethodAsync('OnPicked', p?.id ?? null, !!fromTap),
+    onProgress: (l, f) => dotnet.invokeMethodAsync('OnProgress', l, f),
+  });
+  return true;
+}
+
+// Every structure with its Polish/Latin name, region and groups. Sent once to .NET.
+export async function catalog() {
+  meta ??= await (await fetch(BASE + 'models/meta.json')).json();
+  return Object.entries(meta).map(([id, m]) => {
+    const t = translate(m.en);
+    return { id, en: m.en, pl: t.pl, la: t.la, side: t.side, layer: m.layer, region: m.region, groups: m.groups };
+  });
+}
+
+export const setLayer = (l, on) => atlas?.setLayer(l, on);
+export const setOpacity = (l, v) => atlas?.setOpacity(l, v);
+export const select = id => atlas?.select(id);
+export const highlight = id => { if (!atlas) return; atlas.select(id); };
+export const hide = id => atlas?.hide(id);
+export const isolate = (ids, ghost, alpha) => { atlas?.isolate(ids, ghost, alpha ?? 0.08); if (ids && ids.length > 1) atlas?.focusMany(ids); };
+export const showAll = () => atlas?.showAll();
+export const reset = () => atlas?.reset();
+export const view = side => atlas?.view(side);
+export const neighbors = (id, n) => atlas?.neighbors(id, n) ?? [];
+export const hiddenCount = () => atlas?.hiddenCount() ?? 0;
+export const isIsolated = () => atlas?.isIsolated() ?? false;
+// Target fully visible, everything else faint: used by quiz and flashcards.
+export const spotlight = id => atlas?.spotlight(id);
+export const setInset = px => atlas?.setInset(px);
+export const _debug = () => atlas?._debug();
+export const focusMany = ids => atlas?.focusMany(ids);
+
+// Small persistent store (localStorage works in BlazorWebView and in the browser).
+export function load(key) { try { return localStorage.getItem('corpus.' + key); } catch { return null; } }
+export function save(key, value) { try { localStorage.setItem('corpus.' + key, value); } catch { } }
+export function blur() { document.activeElement?.blur(); }
