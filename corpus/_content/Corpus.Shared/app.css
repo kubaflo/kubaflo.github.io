@@ -297,7 +297,7 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
 @keyframes boot-bar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 
 /* ---------- Phone layout (direction "Czerwony żar"): large title, layer chips under it, tab bar with Bicek ---------- */
-.m-title,.m-only,.tabbar,.tb-bicek,.bk-side .m-av{display:none}
+.m-title,.m-only,.tabbar,.bk-side .m-av{display:none}
 @media (max-width:700px){
   /* the 3D view gets the space between the layer chips and the tab bar */
   /* tab bar sits just above the home indicator */
@@ -325,14 +325,14 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
   .dock{left:auto;right:0.75rem;top:calc(7.5rem + var(--safe-t));bottom:auto;flex-direction:column;padding:0.25rem;border-radius:1.25rem;justify-content:flex-start}
   .dock .ib{width:2.375rem;height:2.375rem}
   /* tab bar */
-  /* glass capsule with four tabs, Bicek as a separate round button next to it (iOS 26 style) */
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;position:fixed;left:0.75rem;right:4.5rem;bottom:var(--tb-b);height:3.625rem;padding:0 0.3125rem;border-radius:1.8125rem;background:rgba(255,255,255,.12);backdrop-filter:blur(1.5rem) saturate(180%);-webkit-backdrop-filter:blur(1.5rem) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0.5rem 1.5rem rgba(0,0,0,.35);z-index:7;font-size:calc(0.625rem * var(--txt))}
-  .tabbar>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.125rem;height:3rem;border-radius:1.5rem;color:rgba(255,255,255,.62);text-decoration:none}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;left:0.75rem;right:0.75rem;bottom:var(--tb-b);height:4rem;border-radius:1.625rem;background:rgba(38,39,44,.92);backdrop-filter:blur(1.25rem) saturate(150%);-webkit-backdrop-filter:blur(1.25rem) saturate(150%);box-shadow:0 0.5rem 1.5rem rgba(0,0,0,.35);z-index:7;font-size:calc(0.625rem * var(--txt))}
+  .tabbar>*{display:flex;flex-direction:column;align-items:center;gap:0.1875rem;color:var(--t3);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
   .tabbar .i{width:1.375rem;height:1.375rem}
-  .tabbar .on{color:#ff8a3d;background:rgba(255,255,255,.16)}
-  .tb-bicek{display:block;position:fixed;right:0.875rem;bottom:calc(var(--tb-b) + 0.3125rem);width:3rem;height:3rem;border-radius:50%;border:0;padding:0;overflow:hidden;z-index:7;cursor:pointer;background:radial-gradient(circle at 50% 75%,#ff8a3d,#e5493d 75%);box-shadow:0 0.5rem 1.375rem rgba(229,73,61,.5),inset 0 0 0 1.5px rgba(255,255,255,.35)}
-  .tb-bicek img{position:absolute;width:4rem;left:calc(50% - 4rem * .556);top:0.25rem}
-  body:has(.bk-side) :is(.tabbar,.tb-bicek),body:has(.bk-card) :is(.tabbar,.tb-bicek),body:has(.detail) :is(.tabbar,.tb-bicek){display:none}
+  .tabbar .on{color:#ff8a3d}
+  .tb-bicek{color:#fff!important;font-weight:600}
+  .tb-bicek span{position:relative;display:block;width:3.25rem;height:3.25rem;margin-top:-1.5rem;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 75%,#ff8a3d,#e5493d 75%);box-shadow:0 0.375rem 1rem rgba(229,73,61,.55),0 0 0 0.25rem rgba(38,39,44,.92)}
+  .tb-bicek img{position:absolute;width:4.25rem;left:calc(50% - 4.25rem * .556);top:0.25rem}
+  body:has(.bk-side) .tabbar,body:has(.bk-card) .tabbar,body:has(.detail) .tabbar{display:none}
   /* everything that sat at the bottom moves above the tab bar */
   .label{bottom:calc(var(--tb-b) + 4.75rem)}
   .study{bottom:calc(var(--tb-b) + 4.75rem)}
@@ -351,3 +351,45 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
 }
 /* Wide screens (Mac, desktop web): the loading screen stays dark like the app, the red glow is only for the phone launch. */
 @media (min-width:701px){ .boot{background:radial-gradient(60% 60% at 50% 45%,#2a2c31,#121316)} }
+
+/* ---------- Motion ---------- */
+@keyframes up-in{from{opacity:0;transform:translateY(0.875rem)}to{opacity:1;transform:none}}
+@keyframes right-in{from{opacity:0;transform:translateX(1.5rem)}to{opacity:1;transform:none}}
+@keyframes drop-in{from{opacity:0;transform:translateY(-0.5rem) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pop-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes sheet-in{from{transform:translateY(100%)}to{transform:none}}
+@keyframes ok-pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes bad-shake{0%,100%{transform:none}20%{transform:translateX(-0.375rem)}40%{transform:translateX(0.375rem)}60%{transform:translateX(-0.25rem)}80%{transform:translateX(0.25rem)}}
+@keyframes flip-in{from{opacity:0;transform:perspective(50rem) rotateY(-70deg)}to{opacity:1;transform:none}}
+@keyframes icon-bounce{0%{transform:none}35%{transform:translateY(-0.25rem) scale(1.12)}70%{transform:translateY(0.0625rem)}100%{transform:none}}
+@keyframes bicek-wave{0%,86%,100%{transform:rotate(0)}89%{transform:rotate(-10deg)}92%{transform:rotate(8deg)}95%{transform:rotate(-5deg)}}
+@keyframes mark-ok{from{transform:scale(0)}60%{transform:scale(1.25)}to{transform:none}}
+.label{animation:up-in .32s cubic-bezier(.2,.9,.3,1.15) both}
+.detail{animation:right-in .34s cubic-bezier(.2,.9,.3,1) both}
+.menu{animation:drop-in .22s ease both;transform-origin:100% 0}
+.results{animation:drop-in .2s ease both}
+.page>.inner{animation:up-in .35s ease both}
+.study{animation:up-in .35s cubic-bezier(.2,.9,.3,1.1) both}
+.modal{animation:pop-in .3s cubic-bezier(.2,1.3,.4,1) both}
+.tile{animation:up-in .4s ease both}.tile:nth-child(2){animation-delay:.06s}.tile:nth-child(3){animation-delay:.12s}
+.list .li{animation:up-in .35s ease both}
+.list .li:nth-child(2){animation-delay:.03s}.list .li:nth-child(3){animation-delay:.06s}.list .li:nth-child(4){animation-delay:.09s}.list .li:nth-child(5){animation-delay:.12s}.list .li:nth-child(n+6){animation-delay:.15s}
+.opt{transition:background .2s,border-color .2s,transform .12s}
+.opt.ok{animation:ok-pop .45s ease}
+.opt.bad{animation:bad-shake .4s ease}
+.verdict{animation:up-in .3s ease both}
+.verdict .mk{animation:mark-ok .4s cubic-bezier(.2,1.6,.4,1) both}
+.card-face{animation:flip-in .45s cubic-bezier(.2,.9,.3,1) both}
+.lay,.seg button,.pill,.ib,.res,.mi{transition:background .2s,color .2s,transform .12s}
+:is(.ib,.pill,.lay,.opt,.res,.mi,.seg button,.bk-card .q,.bk-side .chips button,.bk-side .sug button,.tabbar>*,.set-seg button):active{transform:scale(.94)}
+@media (max-width:700px){
+  .detail{animation:sheet-in .38s cubic-bezier(.2,1,.3,1) both}
+  .search.open{animation:drop-in .2s ease both;transform-origin:100% 50%}
+  .tabbar .on .i{animation:icon-bounce .45s ease}
+  .tabbar>*{transition:color .2s,transform .12s}
+  .tb-bicek span{animation:bicek-wave 7s ease-in-out 2s infinite;transform-origin:50% 90%}
+  .tb-bicek:active span{transform:scale(.9)}
+  .rail .lay{animation:up-in .35s ease both}
+  .rail .lay:nth-child(2){animation-delay:.04s}.rail .lay:nth-child(3){animation-delay:.08s}.rail .lay:nth-child(4){animation-delay:.12s}.rail .lay:nth-child(5){animation-delay:.16s}.rail .lay:nth-child(n+6){animation-delay:.2s}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
