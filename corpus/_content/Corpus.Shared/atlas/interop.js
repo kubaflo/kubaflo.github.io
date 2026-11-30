@@ -49,3 +49,14 @@ export const focusMany = ids => atlas?.focusMany(ids);
 export function load(key) { try { return localStorage.getItem('corpus.' + key); } catch { return null; } }
 export function save(key, value) { try { localStorage.setItem('corpus.' + key, value); } catch { } }
 export function blur() { document.activeElement?.blur(); }
+
+// Bicek: one round trip to the assistant proxy. Throws with the HTTP status so .NET can pick a friendly message.
+export async function chat(endpoint, body) {
+  const r = await fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`HTTP ${r.status} ${text.slice(0, 200)}`);
+  return text;
+}
+export function scrollEnd(el) { if (el) el.scrollTop = el.scrollHeight; }
+// Height the Bicek sheet covers at the bottom on phones (0 on wider screens, where it sits at the side).
+export function sheetInset(open) { return open && matchMedia('(max-width:700px)').matches ? Math.round(innerHeight * 0.54) : 0; }
