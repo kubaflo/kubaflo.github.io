@@ -71,3 +71,39 @@ export function applyUi(ui, txt) {
   r.setProperty('--txt', txt > 0 ? txt : 1);
   window.dispatchEvent(new Event('resize'));
 }
+
+// Bicek sheet on phones: drag the header up for full screen, down to shrink or dismiss. The sheet follows the finger.
+export function sheetDrag(el) {
+  if (!el || el._drag) return;
+  el._drag = true;
+  const hd = el.querySelector('.hd') ?? el.querySelector('.l');
+  if (!hd) return;
+  const phone = () => matchMedia('(max-width:700px)').matches;
+  const ease = 'transform .32s cubic-bezier(.2,1,.3,1), height .32s cubic-bezier(.2,1,.3,1), max-height .32s cubic-bezier(.2,1,.3,1)';
+  let y0 = null, dy = 0, h0 = 0;
+  const reset = () => { el.style.transform = ''; el.style.height = ''; el.style.maxHeight = ''; };
+  hd.addEventListener('pointerdown', e => {
+    if (!phone() || e.target.closest('button')) return;
+    y0 = e.clientY; dy = 0; h0 = el.getBoundingClientRect().height;
+    el.style.transition = 'none'; el.style.animation = 'none';
+    hd.setPointerCapture(e.pointerId);
+  });
+  hd.addEventListener('pointermove', e => {
+    if (y0 === null) return;
+    dy = e.clientY - y0;
+    if (dy > 0) { el.style.height = h0 + 'px'; el.style.maxHeight = 'none'; el.style.transform = `translateY(${dy}px)`; }
+    else { el.style.transform = ''; el.style.maxHeight = 'none'; el.style.height = Math.min(innerHeight - 24, h0 - dy) + 'px'; }
+  });
+  const end = () => {
+    if (y0 === null) return;
+    y0 = null; el.style.transition = ease;
+    const full = el.hasAttribute('data-full');
+    if (dy > 120) {
+      if (full && dy < 320) { el.removeAttribute('data-full'); reset(); }
+      else { el.style.transform = 'translateY(110%)'; setTimeout(() => el.querySelector('.x')?.click(), 260); }
+    } else if (dy < -60) { el.setAttribute('data-full', ''); reset(); }
+    else reset();
+  };
+  hd.addEventListener('pointerup', end);
+  hd.addEventListener('pointercancel', end);
+}

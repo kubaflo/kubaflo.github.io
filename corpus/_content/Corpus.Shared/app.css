@@ -344,6 +344,11 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
   .bk-side h2{font-size:calc(1.625rem * var(--txt))}
   .bk-side .t{left:1.125rem;bottom:0.875rem}
   .bk-side .hd .ib{top:0.875rem}
+  .bk-side .hd{touch-action:none;cursor:grab}
+  .bk-side[data-full]{max-height:none;height:calc(100% - var(--safe-t) - 0.75rem)}
+  .bk-side[data-full] .msgs{flex:1}
+  .bk-card .l{touch-action:none;cursor:grab}
+  .bk-card[data-full]{max-height:none;height:calc(100% - var(--safe-t) - 0.75rem)}
   .bk-side::before{content:"";position:absolute;top:0.375rem;left:50%;margin-left:-1.125rem;width:2.25rem;height:0.25rem;border-radius:0.125rem;background:rgba(255,255,255,.25);z-index:2}
 }
 /* Wide screens (Mac, desktop web): the loading screen stays dark like the app, the red glow is only for the phone launch. */
