@@ -300,7 +300,9 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
 .m-title,.m-only,.tabbar,.bk-side .m-av{display:none}
 @media (max-width:700px){
   /* the 3D view gets the space between the layer chips and the tab bar */
-  canvas.gl{top:calc(7rem + var(--safe-t));bottom:auto;height:calc(100% - 12.25rem - var(--safe-t) - var(--safe-b))}
+  /* tab bar sits just above the home indicator */
+  :root{--tb-b:max(0.5rem,calc(var(--safe-b) - 1.25rem))}
+  canvas.gl{top:calc(7rem + var(--safe-t));bottom:auto;height:calc(100% - 11.75rem - var(--safe-t) - var(--tb-b))}
   .top{top:calc(0.625rem + var(--safe-t));left:1rem;right:0.75rem;align-items:flex-start}
   .m-title{display:flex;flex-direction:column;flex:1;min-width:0;pointer-events:none}
   .m-title b{font:800 calc(1.875rem * var(--txt))/1.1 var(--font);letter-spacing:-.02em}
@@ -323,7 +325,7 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
   .dock{left:auto;right:0.75rem;top:calc(7.5rem + var(--safe-t));bottom:auto;flex-direction:column;padding:0.25rem;border-radius:1.25rem;justify-content:flex-start}
   .dock .ib{width:2.375rem;height:2.375rem}
   /* tab bar */
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;left:0.75rem;right:0.75rem;bottom:calc(0.75rem + var(--safe-b));height:4rem;border-radius:1.625rem;background:rgba(38,39,44,.92);backdrop-filter:blur(1.25rem) saturate(150%);-webkit-backdrop-filter:blur(1.25rem) saturate(150%);box-shadow:0 0.5rem 1.5rem rgba(0,0,0,.35);z-index:7;font-size:calc(0.625rem * var(--txt))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;position:fixed;left:0.75rem;right:0.75rem;bottom:var(--tb-b);height:4rem;border-radius:1.625rem;background:rgba(38,39,44,.92);backdrop-filter:blur(1.25rem) saturate(150%);-webkit-backdrop-filter:blur(1.25rem) saturate(150%);box-shadow:0 0.5rem 1.5rem rgba(0,0,0,.35);z-index:7;font-size:calc(0.625rem * var(--txt))}
   .tabbar>*{display:flex;flex-direction:column;align-items:center;gap:0.1875rem;color:var(--t3);text-decoration:none;background:none;border:0;font:inherit;cursor:pointer}
   .tabbar .i{width:1.375rem;height:1.375rem}
   .tabbar .on{color:#ff8a3d}
@@ -332,9 +334,9 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
   .tb-bicek img{position:absolute;width:4.25rem;left:calc(50% - 4.25rem * .556);top:0.25rem}
   body:has(.bk-side) .tabbar,body:has(.bk-card) .tabbar,body:has(.detail) .tabbar{display:none}
   /* everything that sat at the bottom moves above the tab bar */
-  .label{bottom:calc(5.5rem + var(--safe-b))}
-  .study{bottom:calc(5.5rem + var(--safe-b))}
-  .page{padding-bottom:calc(6.5rem + var(--safe-b))}
+  .label{bottom:calc(var(--tb-b) + 4.75rem)}
+  .study{bottom:calc(var(--tb-b) + 4.75rem)}
+  .page{padding-bottom:calc(var(--tb-b) + 6rem)}
   /* Bicek sheet: compact header with a round avatar */
   .bk-side{height:auto;max-height:62vh}
   .bk-side .hd{height:4rem;background:none;border-bottom:.5px solid var(--hair)}
