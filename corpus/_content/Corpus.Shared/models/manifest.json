@@ -1,32 +1,37 @@
 {
  "skeletal": {
   "file": "skeletal.glb",
-  "bytes": 3464476,
+  "bytes": 3470208,
   "parts": 300
  },
  "muscular": {
   "file": "muscular.glb",
-  "bytes": 10890600,
+  "bytes": 10899036,
   "parts": 444
  },
  "organs": {
   "file": "organs.glb",
-  "bytes": 3459252,
+  "bytes": 3464556,
   "parts": 305
  },
  "nervous": {
   "file": "nervous.glb",
-  "bytes": 3625436,
+  "bytes": 3631664,
   "parts": 346
  },
  "vascular": {
   "file": "vascular.glb",
-  "bytes": 8320436,
+  "bytes": 8340488,
   "parts": 1051
  },
  "skin": {
   "file": "skin.glb",
-  "bytes": 384560,
+  "bytes": 384600,
   "parts": 2
+ },
+ "female": {
+  "file": "female.glb",
+  "bytes": 911064,
+  "parts": 12
  }
 }

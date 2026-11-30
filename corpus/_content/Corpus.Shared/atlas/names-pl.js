@@ -242,6 +242,8 @@ const D = {
   'middle part of jejunum': ['Jelito czcze – część środkowa', 'n', 'Jejunum, pars media', 'n'],
   'distal part of jejunum': ['Jelito czcze – część dalsza', 'n', 'Jejunum, pars distalis', 'n'],
   'urinary bladder': ['Pęcherz moczowy', 'm', 'Vesica urinaria', 'f'],
+  'uterus': ['Macica', 'f', 'Uterus', 'm'], 'cervix of uterus': ['Szyjka macicy', 'f', 'Cervix uteri', 'f'],
+  'uterine tube': ['Jajowód', 'm', 'Tuba uterina', 'f'], 'ovary': ['Jajnik', 'm', 'Ovarium', 'n'],
   'kidney': ['Nerka', 'f', 'Ren', 'm'], 'ureter': ['Moczowód', 'm', 'Ureter', 'm'],
   'adrenal gland': ['Nadnercze', 'n', 'Glandula suprarenalis', 'f'],
   'urethra': ['Cewka moczowa', 'f', 'Urethra', 'f'], 'prostate': ['Gruczoł krokowy', 'm', 'Prostata', 'f'],

@@ -58,7 +58,8 @@ function materialFor(layer, name) {
     sheenColor: new THREE.Color(0xff9a8a),
     sheenRoughness: 0.5,
     transparent: false,
-    side: THREE.FrontSide,
+    // The female skin (HRA) is not consistently wound; drawing both sides keeps it closed.
+    side: layer === 'skin' ? THREE.DoubleSide : THREE.FrontSide,
   });
 }
 
@@ -114,14 +115,47 @@ export async function createAtlas(canvas, { base = '', onPick, onProgress, initi
       if (!o.isMesh) return;
       const id = o.parent?.name?.startsWith('FJ') ? o.parent.name : o.name;
       const name = (o.parent?.userData?.name) || o.userData?.name || id;
+      const sex = o.parent?.userData?.sex ?? o.userData?.sex;
       o.material = materialFor(layer, name);
-      o.userData = { id, layer, name, base: o.material.color.clone() };
+      o.userData = { id, layer, name, sex, base: o.material.color.clone() };
       parts.set(id, o);
     });
     root.add(g); layerGroups[layer] = g;
+    g.visible = layerOn[layer] ?? true; layerOn[layer] = g.visible;
+    g.traverse(o => o.isMesh && applyLook(o));   // body sex, opacity and isolation apply to a layer loaded later too
     onProgress?.(layer, 1);
     return g;
   }
+
+  // ---- body: 'm' (BodyParts3D) or 'f' (same body with female skin, pelvis and pelvic organs from female.glb) ----
+  // Female parts live in one group per layer, shown when that layer is on and the body is female.
+  const SKIN_OVER = 1;
+  let sex = 'm'; const layerOn = {}; const femGroups = {}; let femaleLoading = null;
+  function loadFemale() {
+    return femaleLoading ??= (async () => {
+      const gltf = await loader.loadAsync(`${base}models/female.glb`, e => onProgress?.('female', e.total ? e.loaded / e.total : 0));
+      const meshes = []; gltf.scene.traverse(o => { if (o.isMesh) meshes.push(o); });
+      for (const o of meshes) {
+        const own = !!o.userData?.layer; const ud = own ? o.userData : o.parent.userData; const id = own ? o.name : o.parent.name; const layer = ud.layer;
+        o.material = materialFor(layer, ud.name);
+        o.userData = { id, layer, name: ud.name, sex: 'f', base: o.material.color.clone() };
+        // The female skin cannot fit the male muscles everywhere (slimmer arms and thighs), so it is drawn in a second
+        // pass over the finished body: opaque it covers everything like a real skin; faded you look through it.
+        if (layer === 'skin') o.layers.set(SKIN_OVER);
+        o.updateMatrixWorld(true); const mw = o.matrixWorld.clone(); o.removeFromParent(); o.matrix.identity(); o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1); o.applyMatrix4(mw);
+        (femGroups[layer] ??= Object.assign(new THREE.Group(), { name: 'female-' + layer })).add(o);
+        parts.set(id, o);
+      }
+      for (const g of Object.values(femGroups)) root.add(g);
+      onProgress?.('female', 1);
+    })();
+  }
+  function femaleSkinOpaque() { return sex === 'f' && !!layerOn.skin && (opacity.skin ?? 1) >= 0.999 && !isolated; }
+  function syncGroups() {
+    for (const [l, g] of Object.entries(femGroups)) g.visible = sex === 'f' && !!layerOn[l];
+  }
+  // A part is on screen when its layer and body match and it is not hidden.
+  function shown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
 
   // ---- state ----
   let selected = null; const hidden = new Set(); let isolated = null; const opacity = {};
@@ -134,7 +168,8 @@ export async function createAtlas(canvas, { base = '', onPick, onProgress, initi
     const isSel = mesh === selected;
     const inIso = !isolated || isolated.has(mesh.userData.id);
     const sameLayer = !isolated?.layer || isolated.layer === layer;
-    mesh.visible = !hidden.has(mesh.userData.id) && (inIso || (!!isolated?.ghost && sameLayer));
+    const sexOk = !mesh.userData.sex || mesh.userData.sex === sex;
+    mesh.visible = sexOk && !hidden.has(mesh.userData.id) && (inIso || (!!isolated?.ghost && sameLayer));
     const ghost = isolated && !inIso;
     const a = ghost ? (isolated.alpha ?? 0.08) : op;
     const t = a < 0.999;
@@ -148,6 +183,7 @@ export async function createAtlas(canvas, { base = '', onPick, onProgress, initi
 
   // ---- picking: tap (not drag) selects ----
   const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
+  ray.layers.enableAll();   // the female skin is on its own render layer
   let down = null;
   canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
   canvas.addEventListener('pointerup', e => {
@@ -156,8 +192,11 @@ export async function createAtlas(canvas, { base = '', onPick, onProgress, initi
     const r = canvas.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(root.children, true).filter(h => h.object.visible && h.object.material.opacity > 0.3);
-    select(hits[0]?.object.userData.id ?? null, true);
+    const hits = ray.intersectObjects(root.children, true).filter(h => shown(h.object) && h.object.material.opacity > 0.3);
+    // an opaque female skin is drawn over everything, so a tap on it means the skin
+    const over = hits.find(h => h.object.layers.mask === 1 << SKIN_OVER);
+    if (femaleSkinOpaque() && !over) { select(null, true); return; }
+    select((over ?? hits[0])?.object.userData.id ?? null, true);
   });
 
   function select(id, fromTap = false) {
@@ -213,14 +252,27 @@ export async function createAtlas(canvas, { base = '', onPick, onProgress, initi
       if (k >= 1) tween = null;
     }
     controls.update();
-    renderer.render(scene, camera);
+    // An opaque female skin hides the whole body, also the male limbs that are wider than its silhouette: draw only the skin.
+    const skinOnly = femaleSkinOpaque();
+    camera.layers.set(0); if (!skinOnly) renderer.render(scene, camera); else renderer.clear();
+    if (sex === 'f' && layerOn.skin) {
+      renderer.autoClear = false; renderer.clearDepth();
+      camera.layers.set(SKIN_OVER); renderer.render(scene, camera);
+      renderer.autoClear = true; camera.layers.set(0);
+    }
   });
 
-  for (const l of initialLayers) await loadLayer(l);
+  for (const l of initialLayers) { layerOn[l] = true; await loadLayer(l); }
   refresh();
 
   return {
-    async setLayer(layer, on) { if (on) await loadLayer(layer); if (layerGroups[layer]) layerGroups[layer].visible = on; },
+    async setLayer(layer, on) { layerOn[layer] = on; if (on) await loadLayer(layer); if (layerGroups[layer]) layerGroups[layer].visible = on; syncGroups(); },
+    async setSex(s) {
+      sex = s === 'f' ? 'f' : 'm';
+      if (sex === 'f') await loadFemale();
+      syncGroups(); refresh();
+      if (selected && !shown(selected)) select(null);
+    },
     layerVisible: l => !!layerGroups[l]?.visible,
     setOpacity(layer, v) { opacity[layer] = v; refresh(); },
     select: id => { select(id); if (id) focus(id); },
@@ -234,7 +286,7 @@ export async function createAtlas(canvas, { base = '', onPick, onProgress, initi
       const p = { front: [0, 0.1, d], back: [0, 0.1, -d], left: [d, 0.1, 0], right: [-d, 0.1, 0], top: [0, d, 0.01] }[side];
       flyTo(t, new THREE.Vector3(t.x + p[0], t.y + p[1], t.z + p[2]));
     },
-    list: () => [...parts.values()].map(m => ({ id: m.userData.id, name: m.userData.name, layer: m.userData.layer })),
+    list: () => [...parts.values()].map(m => ({ id: m.userData.id, name: m.userData.name, layer: m.userData.layer, sex: m.userData.sex })),
     hiddenCount: () => hidden.size + (isolated ? 1 : 0),
     isIsolated: () => !!isolated,
     // Structures whose bounding boxes are closest to this one (visible layers only): "what lies next to it".
@@ -243,7 +295,7 @@ export async function createAtlas(canvas, { base = '', onPick, onProgress, initi
       const c = new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
       const box = new THREE.Box3();
       return [...parts.values()]
-        .filter(o => o !== m && o.parent?.parent?.visible !== false && layerGroups[o.userData.layer]?.visible)
+        .filter(o => o !== m && shown(o))
         .map(o => ({ o, d: box.setFromObject(o).distanceToPoint(c) }))
         .sort((a, b) => a.d - b.d).slice(0, n)
         .map(({ o }) => ({ id: o.userData.id, name: o.userData.name, layer: o.userData.layer }));

@@ -22,11 +22,12 @@ export async function catalog() {
   meta ??= await (await fetch(BASE + 'models/meta.json')).json();
   return Object.entries(meta).map(([id, m]) => {
     const t = translate(m.en);
-    return { id, en: m.en, pl: t.pl, la: t.la, side: t.side, layer: m.layer, region: m.region, groups: m.groups };
+    return { id, en: m.en, pl: t.pl, la: t.la, side: t.side, layer: m.layer, region: m.region, groups: m.groups, sex: m.sex ?? null };
   });
 }
 
 export const setLayer = (l, on) => atlas?.setLayer(l, on);
+export const setSex = s => atlas?.setSex(s);
 export const setOpacity = (l, v) => atlas?.setOpacity(l, v);
 export const select = id => atlas?.select(id);
 export const highlight = id => { if (!atlas) return; atlas.select(id); };
