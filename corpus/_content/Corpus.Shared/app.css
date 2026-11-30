@@ -337,16 +337,13 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
   .label{bottom:calc(var(--tb-b) + 4.75rem)}
   .study{bottom:calc(var(--tb-b) + 4.75rem)}
   .page{padding-bottom:calc(var(--tb-b) + 6rem)}
-  /* Bicek sheet: compact header with a round avatar */
-  .bk-side{height:auto;max-height:62vh}
-  .bk-side .hd{height:4rem;background:none;border-bottom:.5px solid var(--hair)}
-  .bk-side .hd>img{display:none}
-  .bk-side .m-av{display:block;position:absolute;left:1rem;top:0.75rem;width:2.5rem;height:2.5rem;border-radius:0.75rem;overflow:hidden;background:radial-gradient(circle at 50% 75%,#ff8a3d,#e5493d 75%)}
-  .bk-side .m-av img{position:absolute;height:auto;width:3.25rem;left:calc(50% - 3.25rem * .556);top:0.1875rem}
-  .bk-side .t{left:4rem;bottom:auto;top:0.75rem}
-  .bk-side h2{font-size:calc(1.0625rem * var(--txt));color:var(--t1)}
-  .bk-side .t p{color:var(--t3)}
-  .bk-side .hd .ib{top:0.875rem;background:rgba(255,255,255,.08)}
+  /* Bicek sheet: same look as the desktop panel (red glow header with Bicek), sized for the phone */
+  .bk-side{height:auto;max-height:66vh;animation:bk-sheet .55s cubic-bezier(.2,1.25,.35,1) both}
+  .bk-side .hd{height:7.25rem}
+  .bk-side .hd>img{display:block;height:11.25rem;bottom:-4.5rem;right:3.75rem}
+  .bk-side h2{font-size:calc(1.625rem * var(--txt))}
+  .bk-side .t{left:1.125rem;bottom:0.875rem}
+  .bk-side .hd .ib{top:0.875rem}
   .bk-side::before{content:"";position:absolute;top:0.375rem;left:50%;margin-left:-1.125rem;width:2.25rem;height:0.25rem;border-radius:0.125rem;background:rgba(255,255,255,.25);z-index:2}
 }
 /* Wide screens (Mac, desktop web): the loading screen stays dark like the app, the red glow is only for the phone launch. */
@@ -393,3 +390,17 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
   .rail .lay:nth-child(2){animation-delay:.04s}.rail .lay:nth-child(3){animation-delay:.08s}.rail .lay:nth-child(4){animation-delay:.12s}.rail .lay:nth-child(5){animation-delay:.16s}.rail .lay:nth-child(n+6){animation-delay:.2s}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Chat motion: springy sheet, drifting glow, Bicek thinking, messages from their sides */
+@keyframes bk-sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes bk-glow{0%,100%{background-position:0% 100%}50%{background-position:100% 60%}}
+@keyframes bk-think{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-0.375rem) rotate(-3deg)}75%{transform:translateY(-0.125rem) rotate(3deg)}}
+@keyframes from-left{from{opacity:0;transform:translateX(-0.75rem) scale(.96)}to{opacity:1;transform:none}}
+@keyframes from-right{from{opacity:0;transform:translateX(0.75rem) scale(.96)}to{opacity:1;transform:none}}
+.bk-side .hd{background-size:180% 180%;animation:bk-glow 9s ease-in-out infinite}
+.bk-side.busy .hd>img{animation:bk-think .9s ease-in-out infinite}
+.bk-side .b.bot{animation:from-left .35s cubic-bezier(.2,1.2,.4,1) both;transform-origin:0 100%}
+.bk-side .b.me{animation:from-right .3s cubic-bezier(.2,1.2,.4,1) both;transform-origin:100% 100%}
+.bk-side .chips button{animation:pop-in .3s .15s cubic-bezier(.2,1.4,.4,1) both}
+.bk-side .sug button{animation:up-in .3s ease both}
+.bk-side .sug button:nth-child(2){animation-delay:.05s}.bk-side .sug button:nth-child(3){animation-delay:.1s}.bk-side .sug button:nth-child(4){animation-delay:.15s}
