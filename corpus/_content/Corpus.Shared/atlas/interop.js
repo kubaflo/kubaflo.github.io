@@ -60,3 +60,10 @@ export async function chat(endpoint, body) {
 export function scrollEnd(el) { if (el) el.scrollTop = el.scrollHeight; }
 // Height the Bicek sheet covers at the bottom on phones (0 on wider screens, where it sits at the side).
 export function sheetInset(open) { return open && matchMedia('(max-width:700px)').matches ? Math.round(innerHeight * 0.54) : 0; }
+// Interface and text size from Ustawienia. ui = 0 leaves the automatic size from app.css.
+export function applyUi(ui, txt) {
+  const r = document.documentElement.style;
+  if (ui > 0) r.setProperty('--ui-user', ui); else r.removeProperty('--ui-user');
+  r.setProperty('--txt', txt > 0 ? txt : 1);
+  window.dispatchEvent(new Event('resize'));
+}
