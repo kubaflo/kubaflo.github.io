@@ -414,3 +414,25 @@ html{font-size:calc(16px * var(--ui-user, var(--ui)))}
 .bk-card .in .mic,.bk-side .in .mic{flex:none;width:2.625rem;border-radius:0.75rem;border:.5px solid var(--hair-2);background:rgba(255,255,255,.06);color:var(--t2);display:grid;place-items:center;padding:0;cursor:pointer;transition:background .2s,color .2s,transform .12s}
 .bk-card .in .mic .i,.bk-side .in .mic .i{width:1.25rem;height:1.25rem}
 .bk-card .in .mic.on,.bk-side .in .mic.on{background:#ff5a3c;color:#fff;border-color:#ff5a3c;animation:mic-pulse 1.2s ease-out infinite}
+
+/* ---------- Bicek Pro ---------- */
+.pro-hero{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem}
+.pro-hero img{width:6.5rem;height:6.5rem;object-fit:contain;border-radius:1.5rem;background:radial-gradient(circle at 50% 62%,#ff8a3d,#e5493d 70%);padding:.25rem;flex:none;animation:pop-in .5s cubic-bezier(.2,1.4,.4,1) both}
+.pro-hero h1{margin:0}
+.pro-perks{list-style:none;padding:0;margin:0 0 1.5rem;display:grid;gap:.6rem}
+.pro-perks li{display:flex;gap:.6rem;align-items:flex-start;font-size:1rem;line-height:1.4}
+.pro-perks .i{flex:none;width:1.3rem;height:1.3rem;stroke:#ff8a3d;margin-top:.05rem}
+.pro-plans{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1rem}
+.pro-plan{position:relative;display:flex;flex-direction:column;gap:.3rem;align-items:flex-start;text-align:left;padding:1.1rem 1rem;border-radius:1.1rem;border:2px solid transparent;color:inherit;cursor:pointer;font:inherit}
+.pro-plan.on{border-color:#ff8a3d;background:rgba(255,138,61,.12)}
+.pro-plan b{font-size:1rem}
+.pro-plan small{opacity:.65;font-size:.8rem}
+.pro-price{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.pro-price small{font-size:.8rem;font-weight:500}
+.pro-badge{position:absolute;top:-.6rem;right:.8rem;background:linear-gradient(135deg,#ef5a4c,#ff8a3d);color:#fff;font-size:.7rem;font-weight:700;padding:.2rem .55rem;border-radius:99px}
+.pro-buy{width:100%;justify-content:center;font-size:1.05rem;padding:.9rem;background:linear-gradient(135deg,#ef5a4c,#ff8a3d)!important;border:0}
+.pro-links{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.pro-legal{font-size:.78rem;opacity:.7;margin-top:.9rem;line-height:1.45}
+.pro-legal a{color:inherit}
+.pro-err{color:#ff8a7a}
+.pro-mi .i{stroke:#ff8a3d}
