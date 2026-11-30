@@ -107,3 +107,17 @@ export function sheetDrag(el) {
   hd.addEventListener('pointerup', end);
   hd.addEventListener('pointercancel', end);
 }
+
+// Speech to text in the browser (Web Speech API; Safari and Chrome, free).
+let speech = null;
+export function speechAvailable() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+export function speechStart(ref, lang) {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) { ref.invokeMethodAsync('OnSpeechEnd', 'unsupported'); return; }
+  speech = new R(); speech.lang = lang; speech.interimResults = true; speech.continuous = false;
+  speech.onresult = e => { let t = '', fin = false; for (const r of e.results) { t += r[0].transcript; fin = r.isFinal; } ref.invokeMethodAsync('OnSpeech', t, fin); };
+  speech.onerror = e => ref.invokeMethodAsync('OnSpeechEnd', e.error || 'error');
+  speech.onend = () => ref.invokeMethodAsync('OnSpeechEnd', null);
+  speech.start();
+}
+export function speechStop() { speech?.stop(); }
