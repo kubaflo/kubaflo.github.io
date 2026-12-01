@@ -1,7 +1,7 @@
 // Firebase bridge for the social layer: sign-in, presence, friends, rankings, league, live rooms.
 // Everything lives under /kz in the Realtime Database of project florek-games-3.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import { getAuth, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import { getAnalytics, logEvent, setConsent, isSupported } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js';
 import {
   getDatabase, ref, set, update, get, push, remove, onValue, off, onDisconnect, serverTimestamp, increment,
@@ -30,7 +30,8 @@ export async function init(dotnet, profileJson) {
   net = dotnet;
   me = JSON.parse(profileJson || '{}');
   app = initializeApp(config);
-  auth = getAuth(app);
+  // no popup/redirect resolver: it loads a hidden firebaseapp.com iframe, which the phone apps would open in the browser
+  auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   db = getDatabase(app);
   // reuse the saved account (anonymous or restored with a transfer code); create one only on the first visit
   uid = await new Promise((resolve, reject) => {
