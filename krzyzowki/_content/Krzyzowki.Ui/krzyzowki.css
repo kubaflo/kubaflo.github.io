@@ -317,3 +317,12 @@ button.chip { cursor: pointer; font-family: inherit; }
 .card.center { align-items: center; text-align: center; }
 .center small { display: block; }
 .bravo.long { font-size: 40px; line-height: 1.05; text-align: center; }
+/* polish: no scroll bars on chip rows, colours wrap, readable code inputs */
+.tabsx, .swatches, .players, .say, .friends { scrollbar-width: none; }
+.tabsx::-webkit-scrollbar, .swatches::-webkit-scrollbar, .players::-webkit-scrollbar, .say::-webkit-scrollbar, .friends::-webkit-scrollbar { display: none; }
+.tabsx { padding: 10px 12px 6px; }
+.tabsx .chip { flex: none; }
+.swatches { flex-wrap: wrap; overflow: visible; padding: 4px 12px 8px; gap: 9px; }
+.swatches .sw { width: 30px; height: 30px; }
+.row .input { flex: 1; min-width: 0; }
+.input.code::placeholder { letter-spacing: 0; font-family: var(--text); font-weight: 700; text-transform: none; color: #888; }
