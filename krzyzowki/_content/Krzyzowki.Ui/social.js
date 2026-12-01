@@ -2,8 +2,9 @@
 // Everything lives under /kz in the Realtime Database of project florek-games-3.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import { getAuth, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getAnalytics, logEvent, setConsent, isSupported } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-analytics.js';
 import {
-  getDatabase, ref, set, update, get, push, remove, onValue, off, onDisconnect, serverTimestamp,
+  getDatabase, ref, set, update, get, push, remove, onValue, off, onDisconnect, serverTimestamp, increment,
   runTransaction, query, orderByChild, limitToFirst, limitToLast
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js';
 
@@ -14,10 +15,11 @@ const config = {
   projectId: 'florek-games-3',
   storageBucket: 'florek-games-3.firebasestorage.app',
   messagingSenderId: '244375779241',
-  appId: '1:244375779241:web:bde7a16c27276ed61536b8'
+  appId: '1:244375779241:web:bde7a16c27276ed61536b8',
+  measurementId: 'G-0KWNH2613X'
 };
 
-let app, auth, db, uid = null, net = null, me = {};
+let app, auth, db, an = null, uid = null, net = null, me = {};
 const subs = {};
 const R = (p) => ref(db, 'kz/' + p);
 const J = (v) => JSON.stringify(v ?? null);
@@ -38,6 +40,13 @@ export async function init(dotnet, profileJson) {
       else signInAnonymously(auth).then((c) => resolve(c.user.uid)).catch(reject);
     });
   });
+  // analytics without cookies (no consent banner needed); our own daily counters live in /kz/act
+  try {
+    if (await isSupported()) {
+      setConsent({ analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      an = getAnalytics(app);
+    }
+  } catch { }
   // presence: one node per online player, removed by the server when the connection drops
   onValue(ref(db, '.info/connected'), async (s) => {
     if (s.val() !== true) return;
@@ -177,4 +186,11 @@ export async function restoreTransfer(id, secret) {
     const s = await get(R('saves/' + uid));
     return J({ ok: true, data: s.exists() ? s.val().data : null });
   } catch (e) { return J({ ok: false, error: (e && e.code) || 'error' }); }
+}
+
+// ---- analytics: per-player daily activity counters (/kz/act/{day}/{uid}) + Google Analytics event ----
+export function track(ev, day) {
+  if (!uid) return;
+  update(R(`act/${day}/${uid}`), { [ev]: increment(1), at: serverTimestamp() }).catch(() => { });
+  try { if (an) logEvent(an, ev); } catch { }
 }
