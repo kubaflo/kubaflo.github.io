@@ -41,3 +41,17 @@ export function scrollToCursor(el) {
   if (c.left < b.left || c.right > b.right || c.top < b.top || c.bottom > b.bottom)
     cur.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
 }
+
+// Shrink each clue's text until it fits its cell (long clues on small phones).
+export function fitClues(el) {
+  if (!el) return;
+  el.querySelectorAll('.cell.k span').forEach((s) => {
+    s.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(s).fontSize);
+    let guard = 30;
+    while ((s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) && fs > 5 && guard-- > 0) {
+      fs -= 0.5;
+      s.style.fontSize = fs + 'px';
+    }
+  });
+}
