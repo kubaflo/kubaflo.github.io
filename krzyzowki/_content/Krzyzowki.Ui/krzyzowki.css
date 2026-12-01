@@ -4,10 +4,12 @@
 @font-face { font-family: "Anton"; src: url("fonts/Anton-Regular.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "Atkinson"; src: url("fonts/AtkinsonHyperlegible-Regular.ttf") format("truetype"); font-display: swap; }
 @font-face { font-family: "Atkinson"; font-weight: 700; src: url("fonts/AtkinsonHyperlegible-Bold.ttf") format("truetype"); font-display: swap; }
+/* digits from Archivo: Atkinson's slashed zero (0 drawn as Ø) looks crossed out to players */
+@font-face { font-family: "KzDigits"; font-weight: 100 900; src: url("fonts/archivo-digits.woff2") format("woff2"); unicode-range: U+0030-0039; font-display: swap; }
 
 :root { --ink:#111; --paper:#fff; --red:#E63027; --blue:#1846C7; --yellow:#FFCC00; --green:#0B8A3C; --mute:#3f3f3f; --track:#e4e4e4;
   --clue:#FFCC00; --cluetext:#111; --word:#FFE680; --cur:#E63027; --curtext:#fff; --arrow:#E63027;
-  --title:"ArchivoBlack"; --text:"Atkinson", system-ui, sans-serif; --fs:17px; --key:46px; color-scheme: light; }
+  --title:"ArchivoBlack"; --text:"KzDigits", "Atkinson", system-ui, sans-serif; --fs:17px; --key:46px; color-scheme: light; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: #222; overscroll-behavior: none; }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -378,3 +380,12 @@ button.chip { cursor: pointer; font-family: inherit; }
 .big .key.act { font-size: 16px; }
 .key.act .ico { width: 18px; height: 18px; }
 .board { scrollbar-width: none; } .board::-webkit-scrollbar { display: none; }
+.cell.k.n2.act span:not(.on) { opacity: .55; }
+/* difficulty */
+.tabs4 { display: grid; grid-template-columns: repeat(4, 1fr); border: 3px solid var(--ink); }
+.tabs4 button { border: 0; background: #fff; font-weight: 700; padding: 9px 2px; font-size: .9em; }
+.tabs4 button + button { border-left: 2px solid var(--ink); }
+.tabs4 button.on { background: var(--ink); color: #fff; }
+.num .dots { display: flex; gap: 3px; margin: 3px 0 1px; }
+.num .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid currentColor; }
+.num .dots.d1 i:nth-child(-n+1), .num .dots.d2 i:nth-child(-n+2), .num .dots.d3 i { background: currentColor; }
