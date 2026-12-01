@@ -339,3 +339,4 @@ button.chip { cursor: pointer; font-family: inherit; }
 .avw.fr-fire { box-shadow: 0 0 0 3px var(--yellow), 0 0 0 6px #F08C2E, 0 0 0 8px var(--red); }
 .avw.fr-team { box-shadow: -3px 0 0 2px var(--red), 3px 0 0 2px var(--blue), 0 0 0 5px var(--ink); }
 .item .avw { margin: 4px 0 2px; }
+.avw .lvlb { bottom: -11px; font-size: 10px; padding: 1px 4px; } .hello .plainbtn { padding-bottom: 8px; }
