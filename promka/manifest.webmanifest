@@ -1,7 +1,7 @@
 {
   "name": "Promka",
   "short_name": "Promka",
-  "description": "Najtańsze zakupy z Lidla i Biedronki",
+  "description": "Najtańsze zakupy w Twoich sklepach",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
