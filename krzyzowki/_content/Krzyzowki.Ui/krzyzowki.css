@@ -402,6 +402,29 @@ button.chip { cursor: pointer; font-family: inherit; }
 .link.light { color: #fff; margin-top: 10px; text-align: center; line-height: 1.3; }
 .xcode { font-size: 22px; letter-spacing: .04em; white-space: nowrap; overflow-wrap: normal; } .big .xcode { font-size: 24px; }
 
+
+/* fillers so screens never end in a big empty area */
+.catgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ctile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; text-align: left; }
+.ctile .sw { width: 38px; height: 38px; display: grid; place-items: center; color: #fff; border: 2px solid var(--ink); font-size: 18px; margin-bottom: 2px; }
+.ctile b { font-size: 1em; line-height: 1.15; }
+.ctile small { font-weight: 700; font-size: .8em; }
+.ctile .bar-track { width: 100%; margin-top: 2px; }
+.online-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; }
+.online-grid .fr { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.online-grid .fr small { max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 700; }
+.xpinfo { display: flex; flex-direction: column; gap: 8px; }
+.xpinfo > b { font-size: 1.05em; }
+.xpinfo small { color: var(--mute); line-height: 1.35; }
+.xpinfo .row { gap: 8px; font-size: .92em; align-items: center; }
+.stepn { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 13px; }
+.shield.sm { width: 26px; height: 30px; font-size: 12px; flex: none; opacity: 1; }
+.rank.ghost { opacity: .75; border-bottom: 0; border-top: 2px dashed #bbb; }
+.joinl { gap: 8px; }
+.joinl .btn { margin-top: 6px; }
+@media (max-width: 420px) { .two:has(> .xpinfo) { grid-template-columns: 1fr; } }
+@media (min-width: 700px) { .catgrid { grid-template-columns: repeat(4, 1fr); } }
+
 /* ---------- tablets (iPad / Android tablets, portrait and landscape) ---------- */
 @media (min-width: 700px) {
   .kz { max-width: none; box-shadow: none; --fs: 19px; --key: 58px; --pad: max(24px, calc((100% - 820px) / 2)); }
@@ -420,6 +443,7 @@ button.chip { cursor: pointer; font-family: inherit; }
   .scroll:has(> .card.cat) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
   .scroll:has(> .card.cat) > :not(.card.cat) { grid-column: 1 / -1; }
   .tiles { grid-template-columns: repeat(2, 1fr); }
+  .card.cat { min-height: 104px; } .cat .sw { width: 58px; height: 58px; font-size: 28px; } .cat .t b { font-size: 1.15em; }
   /* puzzle screen, portrait: big grid, controls in a centred column */
   .play .cluebar, .play .hasrow, .play .say, .play .kb, .play .players, .play .duelbars { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
   .play .kb { gap: 7px; }
