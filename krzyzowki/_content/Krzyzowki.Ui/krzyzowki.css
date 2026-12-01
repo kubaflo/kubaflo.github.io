@@ -326,3 +326,16 @@ button.chip { cursor: pointer; font-family: inherit; }
 .swatches .sw { width: 30px; height: 30px; }
 .row .input { flex: 1; min-width: 0; }
 .input.code::placeholder { letter-spacing: 0; font-family: var(--text); font-weight: 700; text-transform: none; color: #888; }
+/* avatar frames and placeholder */
+.avw { border-radius: 50%; }
+.avw > svg { display: block; border-radius: 50%; }
+.avph { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.avw.fr-ink { box-shadow: 0 0 0 3px var(--ink); }
+.avw.fr-red { box-shadow: 0 0 0 3px var(--red), 0 0 0 5px var(--ink); }
+.avw.fr-gold { box-shadow: 0 0 0 4px var(--yellow), 0 0 0 6px var(--ink); }
+.avw.fr-silver { box-shadow: 0 0 0 4px #C9CED6, 0 0 0 6px var(--ink); }
+.avw.fr-dia { box-shadow: 0 0 0 4px #7FD3F2, 0 0 0 6px #fff, 0 0 0 8px var(--ink); }
+.avw.fr-cw { box-shadow: 0 0 0 2px var(--ink); outline: 4px dashed var(--yellow); outline-offset: 1px; }
+.avw.fr-fire { box-shadow: 0 0 0 3px var(--yellow), 0 0 0 6px #F08C2E, 0 0 0 8px var(--red); }
+.avw.fr-team { box-shadow: -3px 0 0 2px var(--red), 3px 0 0 2px var(--blue), 0 0 0 5px var(--ink); }
+.item .avw { margin: 4px 0 2px; }
