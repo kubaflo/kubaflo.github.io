@@ -401,3 +401,5 @@ a{color:inherit}
 .policy ul{padding-left:20px;margin:6px 0}
 .policy li{margin:4px 0}
 .policy a{color:var(--blue);word-break:break-all}
+.ad-space{width:100%;height:270px;border:2px dashed #888;background:#fff}
+.ad.dark .ad-space{background:#1d1d1d;border-color:#555}
