@@ -1,7 +1,7 @@
 // Firebase bridge for the social layer: sign-in, presence, friends, rankings, league, live rooms.
 // Everything lives under /kz in the Realtime Database of project florek-games-3.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import { getAuth, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {
   getDatabase, ref, set, update, get, push, remove, onValue, off, onDisconnect, serverTimestamp,
   runTransaction, query, orderByChild, limitToFirst, limitToLast
@@ -30,9 +30,13 @@ export async function init(dotnet, profileJson) {
   app = initializeApp(config);
   auth = getAuth(app);
   db = getDatabase(app);
+  // reuse the saved account (anonymous or restored with a transfer code); create one only on the first visit
   uid = await new Promise((resolve, reject) => {
-    const un = onAuthStateChanged(auth, (u) => { if (u) { un(); resolve(u.uid); } });
-    signInAnonymously(auth).catch(reject);
+    const un = onAuthStateChanged(auth, (u) => {
+      un();
+      if (u) resolve(u.uid);
+      else signInAnonymously(auth).then((c) => resolve(c.user.uid)).catch(reject);
+    });
   });
   // presence: one node per online player, removed by the server when the connection drops
   onValue(ref(db, '.info/connected'), async (s) => {
@@ -153,3 +157,24 @@ export function share(title, text, url) {
 }
 export function roomFromUrl() { return new URLSearchParams(location.search).get('pokoj'); }
 export function clearUrl() { history.replaceState(null, '', location.pathname); }
+
+// ---- transfer code: a hidden email/password login attached to the anonymous account ----
+// code = 12 chars: the first 6 name the login, the last 6 are its password. Same account (uid) on the new device.
+const XDOMAIN = '@przenies.krzyzowki';
+export async function linkTransfer(id, secret) {
+  try {
+    const cred = EmailAuthProvider.credential(id.toLowerCase() + XDOMAIN, secret + '-kz');
+    await linkWithCredential(auth.currentUser, cred);
+    return 'ok';
+  } catch (e) { return (e && e.code) || 'error'; }
+}
+export function hasTransfer() { return !!(auth.currentUser && auth.currentUser.providerData.some((p) => p.providerId === 'password')); }
+export async function backup(json) { await set(R('saves/' + uid), { data: json, at: serverTimestamp() }); }
+export async function restoreTransfer(id, secret) {
+  try {
+    const res = await signInWithEmailAndPassword(auth, id.toLowerCase() + XDOMAIN, secret + '-kz');
+    uid = res.user.uid;
+    const s = await get(R('saves/' + uid));
+    return J({ ok: true, data: s.exists() ? s.val().data : null });
+  } catch (e) { return J({ ok: false, error: (e && e.code) || 'error' }); }
+}
