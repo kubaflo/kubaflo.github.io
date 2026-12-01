@@ -282,6 +282,7 @@ button.chip { cursor: pointer; font-family: inherit; }
 /* live play */
 .players { display: flex; gap: 6px; padding: 0 12px 6px; overflow-x: auto; flex: none; }
 .pl { position: relative; display: flex; align-items: center; gap: 5px; border: 3px solid var(--ink); border-radius: 20px; padding: 1px 9px 1px 1px; font-weight: 700; font-size: 13px; background: #fff; white-space: nowrap; }
+.pl.off { opacity: .5; border-style: dashed !important; }
 .pl i { font-style: normal; color: var(--mute); font-size: 12px; }
 .pl .bubble { font-style: normal; background: var(--yellow); border: 2px solid var(--ink); border-radius: 10px; padding: 2px 8px; box-shadow: 2px 2px 0 var(--ink); z-index: 6; }
 .duelbars { padding: 0 12px 4px; display: flex; flex-direction: column; gap: 3px; flex: none; }

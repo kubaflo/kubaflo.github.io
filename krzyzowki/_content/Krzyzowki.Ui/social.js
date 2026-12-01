@@ -53,6 +53,10 @@ export async function init(dotnet, profileJson) {
     const p = R('presence/' + uid);
     await onDisconnect(p).remove();
     await set(p, { at: serverTimestamp(), name: me.name || '', av: me.av || '', room: me.room || '' });
+    if (me.room) { // back after a connection blip: mark ourselves present in the room again
+      const on = R(`rooms/${me.room}/players/${uid}/on`);
+      await onDisconnect(on).set(false); set(on, true).catch(() => { });
+    }
   });
   listen('presence', R('presence'), (s) => net.invokeMethodAsync('OnPresence', J(s.val())));
   listen('inbox', R('inbox/' + uid), (s) => net.invokeMethodAsync('OnInbox', J(s.val())));
@@ -144,11 +148,13 @@ export async function enterQueue(lvl, newCode) {
   const now = Date.now(); const cands = [];
   s.forEach((c) => { const v = c.val(); if (c.key !== uid && !v.match && now - v.at < 90000) cands.push(c.key); });
   for (const other of cands) {
+    // the first run may see null from the local cache: return null so the server answers with the real value
     const res = await runTransaction(R('queue/' + other), (cur) => {
-      if (!cur || cur.match) return; // abort
+      if (cur === null) return null;
+      if (cur.match) return; // already taken: abort
       return { ...cur, match: newCode };
     });
-    if (res.committed) return J({ code: newCode, host: true, other });
+    if (res.committed && res.snapshot.val()?.match === newCode) return J({ code: newCode, host: true, other });
   }
   await set(R('queue/' + uid), { at: now, lvl });
   onDisconnect(R('queue/' + uid)).remove();

@@ -4,6 +4,8 @@ let pinch = null;
 
 export function attachBoard(el, ref) {
   board = el; dotnet = ref;
+  // QA helper for two-account tests; only on a local dev server
+  if (location.hostname === 'localhost') window.kzQa = (n) => ref.invokeMethodAsync('QaType', n);
   el.addEventListener('touchstart', onStart, { passive: false });
   el.addEventListener('touchmove', onMove, { passive: false });
   el.addEventListener('touchend', onEnd);
