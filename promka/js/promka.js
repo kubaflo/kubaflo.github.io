@@ -19,6 +19,7 @@ window.promka = (() => {
                 rec = new SR();
                 rec.lang = 'pl-PL';
                 rec.interimResults = true;
+                rec.continuous = true;   // push to talk: keeps listening through pauses until stopListening()
                 let last = '', error = null;
                 rec.onresult = e => {
                     last = Array.from(e.results).map(r => r[0].transcript).join(' ');
