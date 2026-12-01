@@ -74,11 +74,12 @@ window.promka = (() => {
         },
 
         async share(title, text) {
-            const url = document.baseURI;
+            // A text that already carries its link (a shared receipt) is sent as it is.
+            const url = /https?:\/\//.test(text) ? undefined : document.baseURI;
             if (navigator.share) {
-                try { await navigator.share({ title, text, url }); return 'shared'; } catch { return 'cancelled'; }
+                try { await navigator.share(url ? { title, text, url } : { title, text }); return 'shared'; } catch { return 'cancelled'; }
             }
-            try { await navigator.clipboard.writeText(text + ' ' + url); return 'copied'; } catch { return 'failed'; }
+            try { await navigator.clipboard.writeText(url ? text + ' ' + url : text); alert('Skopiowano. Wklej w wiadomości.'); return 'copied'; } catch { return 'failed'; }
         },
     };
 })();
