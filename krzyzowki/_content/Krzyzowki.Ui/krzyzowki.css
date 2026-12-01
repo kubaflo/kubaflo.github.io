@@ -289,8 +289,10 @@ button.chip { cursor: pointer; font-family: inherit; }
 .dbar { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
 .dbar .bar-track { height: 10px; }
 .cell .ptag { position: absolute; top: -12px; left: -2px; font: 700 9px/1 var(--text); color: #fff; padding: 2px 3px; z-index: 3; font-style: normal; white-space: nowrap; pointer-events: none; }
-.say { display: flex; gap: 6px; overflow-x: auto; padding: 4px 12px; flex: none; }
-.say .chip { font-size: 13px; min-height: 30px; }
+.say { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 4px 8px; flex: none; }
+.say .chip { font-size: 12px; min-height: 30px; padding: 2px 2px; justify-content: center; white-space: nowrap; min-width: 0; }
+.big .say { grid-template-columns: repeat(3, 1fr); }
+.big .say .chip { font-size: 15px; min-height: 36px; }
 
 /* wardrobe */
 .wardrobe .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 12px 8px; border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink); background: repeating-linear-gradient(90deg, #f4f4f4 0 22px, #fff 22px 23px); flex: none; }
@@ -399,3 +401,54 @@ button.chip { cursor: pointer; font-family: inherit; }
 .big .xcode { font-size: 30px; }
 .link.light { color: #fff; margin-top: 10px; text-align: center; line-height: 1.3; }
 .xcode { font-size: 22px; letter-spacing: .04em; white-space: nowrap; overflow-wrap: normal; } .big .xcode { font-size: 24px; }
+
+/* ---------- tablets (iPad / Android tablets, portrait and landscape) ---------- */
+@media (min-width: 700px) {
+  .kz { max-width: none; box-shadow: none; --fs: 19px; --key: 58px; --pad: max(24px, calc((100% - 820px) / 2)); }
+  .kz.big { --fs: 22px; --key: 66px; }
+  .bar, .scroll { padding-left: var(--pad); padding-right: var(--pad); }
+  .bar h1 { font-size: 32px; }
+  .tabbar { padding-left: var(--pad); padding-right: var(--pad); }
+  .tab { font-size: 14px; }
+  /* menus: wider grids instead of one long column */
+  .nums { grid-template-columns: repeat(6, 1fr); }
+  .big .nums { grid-template-columns: repeat(4, 1fr); }
+  .unl { grid-template-columns: repeat(4, 1fr); }
+  .big .unl { grid-template-columns: repeat(3, 1fr); }
+  .items { grid-template-columns: repeat(6, minmax(0, 1fr)); padding-left: var(--pad); padding-right: var(--pad); }
+  .big .items { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .scroll:has(> .card.cat) { display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+  .scroll:has(> .card.cat) > :not(.card.cat) { grid-column: 1 / -1; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  /* puzzle screen, portrait: big grid, controls in a centred column */
+  .play .cluebar, .play .hasrow, .play .say, .play .kb, .play .players, .play .duelbars { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; }
+  .play .kb { gap: 7px; }
+  .cluebar { grid-template-columns: 64px 1fr 64px; }
+  .clue { font-size: 22px; }
+  .say .chip { font-size: 14px; min-height: 36px; }
+  .sheet, .dialog { max-width: 560px; margin-left: auto; margin-right: auto; border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); }
+  .kz { --key: 52px; } .kz.big { --key: 60px; }
+  .wardrobe .tabsx, .wardrobe .swatches, .wardrobe .foot, .together-pad { padding-left: var(--pad); padding-right: var(--pad); }
+  .wardrobe .tabsx { justify-content: center; flex-wrap: wrap; }
+  .cell.k span { font-size: max(8px, calc(var(--cell) * .19)); }
+  .cell.k.n2 span { font-size: max(7px, calc(var(--cell) * .16)); }
+  .haslo span { width: 34px; height: 34px; font-size: 18px; } .haslo span.e { font-size: 14px; }
+  .hasrow .lbl { font-size: 18px; }
+}
+/* puzzle screen, landscape tablet: grid on the left, clue + keyboard on the right */
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
+  .screen.play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 42%);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas: "bar bar" "board players" "board duel" "board ." "board clue" "board has" "board say" "board kb"; }
+  .play > .bar { grid-area: bar; padding-left: 24px; padding-right: 24px; }
+  .play > .players { grid-area: players; padding-top: 8px; }
+  .play > .duelbars { grid-area: duel; }
+  .play > .board { grid-area: board; min-height: 0; padding: 8px 8px 16px 24px; }
+  .play > .cluebar { grid-area: clue; }
+  .play > .hasrow { grid-area: has; }
+  .play > .say { grid-area: say; }
+  .play > .kb { grid-area: kb; }
+  .play .cluebar, .play .hasrow, .play .say, .play .kb, .play .players, .play .duelbars { max-width: none; padding-right: 24px; }
+  .play .clue { min-height: 96px; }
+  .kz { --key: 60px; } .kz.big { --key: 64px; }
+}

@@ -57,3 +57,10 @@ export function fitClues(el) {
     }
   });
 }
+
+// cell size (px) the grid gets at zoom 1 in this board
+export function boardCell(el, w, h) {
+  if (!el) return 0;
+  const r = el.getBoundingClientRect();
+  return Math.min((r.width - 6 - w) / w, (r.height - 6 - h) / h);
+}
