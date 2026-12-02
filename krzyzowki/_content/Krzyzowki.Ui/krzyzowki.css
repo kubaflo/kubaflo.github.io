@@ -477,3 +477,8 @@ button.chip { cursor: pointer; font-family: inherit; }
   .play .clue { min-height: 96px; }
   .kz { --key: 60px; } .kz.big { --key: 64px; }
 }
+
+/* in-content banner spot (native AdMob banner drawn over it in the apps) */
+.adslot { flex: none; width: 100%; }
+/* rows inside the scrolling column must never be squashed (overflow-x rows have no min height) */
+.scroll > * { flex-shrink: 0; }
