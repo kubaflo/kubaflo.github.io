@@ -1,6 +1,6 @@
 // Board helpers: pinch to zoom, physical keyboard, keep the cursor in view.
 let board = null, dotnet = null, keyHandler = null;
-let pinch = null;
+let pinch = null, ro = null;
 
 export function attachBoard(el, ref) {
   board = el; dotnet = ref;
@@ -17,10 +17,16 @@ export function attachBoard(el, ref) {
     }
   };
   window.addEventListener('keydown', keyHandler);
+  // refit clue text once fonts are in and whenever the board changes size (rotation, zoom, keyboard)
+  let t = null;
+  ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => fitClues(el), 120); });
+  ro.observe(el); const cw = el.querySelector('.cw'); if (cw) ro.observe(cw);
+  if (document.fonts) document.fonts.ready.then(() => fitClues(el));
 }
 
 export function detachBoard() {
   if (keyHandler) window.removeEventListener('keydown', keyHandler);
+  if (ro) ro.disconnect(); ro = null;
   keyHandler = null; board = null; dotnet = null;
 }
 
@@ -37,11 +43,15 @@ function onMove(e) {
 function onEnd() { if (pinch && pinch.last && dotnet) dotnet.invokeMethodAsync('Pinch', pinch.last); pinch = null; }
 
 export function scrollToCursor(el) {
+  // scroll only the board itself (scrollIntoView also moved the whole screen, so the keyboard could end up over the grid)
   const cur = el && el.querySelector('.cur');
   if (!cur) return;
-  const b = el.getBoundingClientRect(), c = cur.getBoundingClientRect();
-  if (c.left < b.left || c.right > b.right || c.top < b.top || c.bottom > b.bottom)
-    cur.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+  const b = el.getBoundingClientRect(), c = cur.getBoundingClientRect(), m = Math.min(24, c.height * 0.6);
+  let dx = 0, dy = 0;
+  if (c.left - m < b.left) dx = c.left - b.left - m; else if (c.right + m > b.right) dx = c.right - b.right + m;
+  if (c.top - m < b.top) dy = c.top - b.top - m; else if (c.bottom + m > b.bottom) dy = c.bottom - b.bottom + m;
+  if (dx || dy) el.scrollBy({ left: dx, top: dy, behavior: 'smooth' });
+  const kz = el.closest('.kz'); if (kz && kz.scrollTop) kz.scrollTop = 0;
 }
 
 // Shrink each clue's text until it fits its cell (long clues on small phones).
@@ -51,7 +61,7 @@ export function fitClues(el) {
     s.style.fontSize = '';
     let fs = parseFloat(getComputedStyle(s).fontSize);
     let guard = 30;
-    while ((s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) && fs > 5 && guard-- > 0) {
+    while ((s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1) && fs > 6.5 && guard-- > 0) {
       fs -= 0.5;
       s.style.fontSize = fs + 'px';
     }

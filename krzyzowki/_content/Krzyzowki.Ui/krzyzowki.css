@@ -482,3 +482,65 @@ button.chip { cursor: pointer; font-family: inherit; }
 .adslot { flex: none; width: 100%; }
 /* rows inside the scrolling column must never be squashed (overflow-x rows have no min height) */
 .scroll > * { flex-shrink: 0; }
+
+/* ---------- 1.1: small phones (iPhone SE, mini, small Android) ---------- */
+/* the grid never shrinks below a readable cell: on short screens it fills the width and scrolls instead of shrinking to stamps */
+.cw {
+  --fitw: calc((100cqw - 6px - var(--w) * var(--gap)) / var(--w));
+  --fith: calc((100cqh - 6px - var(--h) * var(--gap)) / var(--h));
+  --cell: calc(max(min(var(--fitw), var(--fith)), min(var(--fitw), var(--mincell, 34px))) * var(--zoom));
+}
+.big .cw { --mincell: 36px; }
+.board { scroll-padding: 12px; overscroll-behavior: contain; }
+/* clue cells: never below 7.5px, long clues wrap inside the cell instead of being cut */
+.cell.k span { font-size: max(7.5px, calc(var(--cell) * .17)); word-break: break-word; }
+.cell.k.n2 span, .cell.k span.s1 { font-size: max(7px, calc(var(--cell) * .145)); }
+.cell.k span.s2, .cell.k.n2 span.s1 { font-size: max(6.5px, calc(var(--cell) * .128)); }
+.cell.k.n2 span.s2 { font-size: max(6.5px, calc(var(--cell) * .115)); }
+/* the active clue bar: long clues get smaller type and up to 3 lines, never spill out of the box */
+.clue { overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+.clue.long { font-size: 15.5px; line-height: 1.12; }
+.clue.xlong { font-size: 14px; line-height: 1.1; }
+.big .clue.long { font-size: 19px; } .big .clue.xlong { font-size: 17px; }
+/* "Hasło" row: tiles shrink to fit one line with the zoom buttons */
+.haslo { flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.haslo span { flex: 0 1 26px; min-width: 18px; }
+.hasrow .zoom { flex: none; }
+@media (max-height: 760px) {
+  .kz { --key: 40px; }
+  .kz.big { --key: 46px; }
+  .play .bar { padding-top: calc(var(--sat, env(safe-area-inset-top)) + 4px); padding-bottom: 2px; }
+  .play .bar h1 { font-size: 17px; }
+  .play .bar .chip { min-height: 30px; padding: 2px 10px; font-size: 14px; }
+  .cluebar { grid-template-columns: 44px 1fr 44px; gap: 6px; padding: 4px 8px 2px; }
+  .cluebar .sq { min-height: 46px; box-shadow: 2px 2px 0 var(--ink); }
+  .clue { min-height: 46px; font-size: 16px; padding: 4px 8px; box-shadow: 2px 2px 0 var(--ink); }
+  .clue.long { font-size: 14.5px; } .clue.xlong { font-size: 13.5px; }
+  .big .clue { min-height: 52px; font-size: 19px; }
+  .hasrow { padding: 4px 8px 2px; gap: 6px; }
+  .hasrow .lbl { font-size: 13px; }
+  .haslo span { height: 22px; font-size: 13px; }
+  .sq.small { width: 40px; min-height: 34px; font-size: 17px; box-shadow: 2px 2px 0 var(--ink); }
+  .kb { gap: 4px; padding-top: 4px; }
+  .key { box-shadow: 1.5px 1.5px 0 var(--ink); }
+  .key.act { font-size: 14px; }
+}
+@media (max-height: 600px) { .kz { --key: 36px; } .hasrow .lbl { display: none; } }
+/* text inputs: keep the focused field above the system keyboard */
+.scroll { scroll-padding-bottom: 40vh; }
+/* 1.1: streak rescue + warm-up cards on Start */
+.rescue { background: #FFF3B0; gap: 8px; }
+.rescue .two .btn { min-height: 46px; font-size: 16px; }
+.rescue .link { align-self: center; }
+.warm { background: var(--green); color: #fff; }
+.warm b { font-size: 1.2em; line-height: 1.15; }
+.warm .muted { color: #E6FFEF; }
+.warm .pill { color: var(--green); }
+.adwait .sheet { align-items: center; padding-top: 26px; padding-bottom: max(26px, var(--sab, env(safe-area-inset-bottom))); }
+.adwait h2 { font: 400 26px/1.1 var(--title); }
+/* toasts on screens without the tab bar sit at the top, so they never cover the main button */
+.kz:not(:has(.tabbar)) .toast { bottom: auto; top: calc(var(--sat, env(safe-area-inset-top)) + 10px); }
+/* iPadOS windowed mode: room for the window buttons in the top-left corner (set by the app, 0 elsewhere) */
+.bar { padding-top: calc(var(--sat, env(safe-area-inset-top)) + 10px + var(--wct, 0px)); }
+@media (max-height: 760px) { .play .bar { padding-top: calc(var(--sat, env(safe-area-inset-top)) + 4px + var(--wct, 0px)); } }
+.scroll.top { padding-top: calc(var(--sat, env(safe-area-inset-top)) + 12px + var(--wct, 0px)); }
