@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pojedynek w Jaka To Piosenka</title>
+<style>
+  :root { --bg: #08112a; --panel: #101c3f; --green: #3ddb85; --gold: #ffc733; --text: #ffffff; --muted: #c7cff5; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Helvetica, Arial, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 32px 16px; text-align: center; }
+  h1 { color: var(--green); font-size: 28px; margin: 0 0 12px; }
+  p { color: var(--muted); line-height: 1.5; }
+  .code { display: inline-block; margin: 16px 0; padding: 14px 24px; background: var(--panel); border-radius: 10px; font-size: 40px; letter-spacing: 6px; font-weight: bold; }
+  a.btn { display: block; margin: 12px 0; padding: 16px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 18px; }
+  .open { background: var(--gold); color: #1e1a0c; }
+  .store { background: var(--panel); color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Wyzwanie na pojedynek!</h1>
+  <p>Znajomy zagrał 5 piosenek w grze Jaka To Piosenka i czeka, aż pobijesz jego wynik na tych samych piosenkach.</p>
+  <div class="code" id="code">------</div>
+  <a class="btn open" id="open" href="#">OTWÓRZ W GRZE</a>
+  <p>Nie masz gry? Pobierz ją za darmo, a potem w menu wybierz Graj online, Mam kod i wpisz kod powyżej.</p>
+  <a class="btn store" href="https://play.google.com/store/apps/details?id=com.kubaflo.JakaToPiosenka">Pobierz z Google Play</a>
+  <a class="btn store" href="https://apps.apple.com/app/id1507276590">Pobierz z App Store</a>
+</main>
+<script>
+  var m = /[?&]kod=([A-Za-z0-9]{6})/.exec(location.search);
+  var code = m ? m[1].toUpperCase() : "";
+  document.getElementById("code").textContent = code || "------";
+  var link = "jakatopiosenka://pojedynek?kod=" + code;
+  document.getElementById("open").href = link;
+  if (code) setTimeout(function () { location.href = link; }, 300);
+</script>
+</body>
+</html>
