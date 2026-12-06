@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duel in Guess That Song</title>
+<style>
+  :root { --bg: #08112a; --panel: #101c3f; --green: #3ddb85; --gold: #ffc733; --text: #ffffff; --muted: #c7cff5; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: Helvetica, Arial, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 32px 16px; text-align: center; }
+  h1 { color: var(--green); font-size: 28px; margin: 0 0 12px; }
+  p { color: var(--muted); line-height: 1.5; }
+  .code { display: inline-block; margin: 16px 0; padding: 14px 24px; background: var(--panel); border-radius: 10px; font-size: 40px; letter-spacing: 6px; font-weight: bold; }
+  a.btn { display: block; margin: 12px 0; padding: 16px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 18px; }
+  .open { background: var(--gold); color: #1e1a0c; }
+  .store { background: var(--panel); color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>You have been challenged!</h1>
+  <p>A friend played 5 songs in Guess That Song and is waiting for you to beat their score on the same songs.<br>Znajomy zagrał 5 piosenek w Guess That Song i czeka, aż pobijesz jego wynik.</p>
+  <div class="code" id="code">------</div>
+  <a class="btn open" id="open" href="#">OPEN IN THE GAME / OTWÓRZ W GRZE</a>
+  <p>No game yet? Get it for free, then choose Play online, I have a code and type the code above.<br>Nie masz gry? Pobierz ją, a potem wybierz Graj online, Mam kod i wpisz kod.</p>
+  <a class="btn store" href="https://play.google.com/store/apps/details?id=com.kubaflo.guessthatsong">Get it on Google Play</a>
+  <a class="btn store" href="https://apps.apple.com/app/id1511445292">Download on the App Store</a>
+</main>
+<script>
+  var m = /[?&]code=([A-Za-z0-9]{6})/.exec(location.search);
+  var code = m ? m[1].toUpperCase() : "";
+  document.getElementById("code").textContent = code || "------";
+  var link = "guessthatsong://duel?code=" + code;
+  document.getElementById("open").href = link;
+  if (code) setTimeout(function () { location.href = link; }, 300);
+</script>
+</body>
+</html>
