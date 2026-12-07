@@ -9,32 +9,42 @@
     <base href="/krzyzowki/" />
     <link rel="icon" href="icon-192.png" />
     <link rel="apple-touch-icon" href="icon-192.png" />
-    <link rel="stylesheet" href="_content/Krzyzowki.Ui/krzyzowki.css?v=1796451227" />
+    <link rel="stylesheet" href="_content/Krzyzowki.Ui/krzyzowki.css?v=1796653247" />
     <script type="importmap">{
   "imports": {
     "./_framework/dotnet.native.js": "./_framework/dotnet.native.gyn70opcq7.js",
     "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.uyfhwbfd13.js",
-    "./_framework/dotnet.js": "./_framework/dotnet.yujvlb0ezw.js"
+    "./_framework/dotnet.js": "./_framework/dotnet.vviq2fiyvb.js"
   },
   "scopes": {},
   "integrity": {
-    "./_framework/dotnet.js": "sha256-tshPgSEGMbPlRCg8IQQYHoMTbcSoLHeOahWmBlEZT7E=",
+    "./_framework/dotnet.js": "sha256-5Z/rkA9M+U+8Tbnli2uxNdR/ccSd9KMwUjEonDwA7jI=",
     "./_framework/dotnet.native.gyn70opcq7.js": "sha256-CGXO5wJDgp4QyoSfSYv0JaZ1uC6L0dqruBFTPjXyxRc=",
     "./_framework/dotnet.native.js": "sha256-CGXO5wJDgp4QyoSfSYv0JaZ1uC6L0dqruBFTPjXyxRc=",
     "./_framework/dotnet.runtime.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0=",
     "./_framework/dotnet.runtime.uyfhwbfd13.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0=",
-    "./_framework/dotnet.yujvlb0ezw.js": "sha256-tshPgSEGMbPlRCg8IQQYHoMTbcSoLHeOahWmBlEZT7E="
+    "./_framework/dotnet.vviq2fiyvb.js": "sha256-5Z/rkA9M+U+8Tbnli2uxNdR/ccSd9KMwUjEonDwA7jI="
   }
 }</script>
     <style>
         .boot { height: 100dvh; max-width: 480px; margin: 0 auto; display: grid; place-items: center; background: #FFCC00; font: 400 44px "ArchivoBlack", Arial Black, sans-serif; color: #111; }
         #blazor-error-ui { display: none; position: fixed; bottom: 0; left: 0; right: 0; padding: 14px; background: #E63027; color: #fff; font: 700 16px system-ui; z-index: 99; }
-        #blazor-error-ui a { color: #fff; }
+        #blazor-error-ui .kzretry { display: block; width: 100%; margin-top: 10px; min-height: 48px; border: 3px solid #111; background: #FFD400; color: #111; font: 700 18px system-ui; }
     </style>
 </head>
 <body>
     <div id="app"><div class="boot">KRZYŻÓWKI</div></div>
-    <div id="blazor-error-ui">Coś poszło nie tak. <a href="." class="reload">Odśwież stronę</a></div>
+    <div id="blazor-error-ui" role="alert"><b>Coś się nie wczytało.</b> Twoje postępy są bezpieczne. <button type="button" class="kzretry" onclick="location.reload()">Spróbuj ponownie</button></div>
     <script src="_framework/blazor.webassembly.js"></script>
+    <script>
+        (function () {
+            var bar = document.getElementById('blazor-error-ui');
+            new MutationObserver(function () {
+                if (bar.style.display !== 'block') return;
+                var last = +(sessionStorage.getItem('kzReload') || 0);
+                if (Date.now() - last > 60000) { sessionStorage.setItem('kzReload', Date.now()); location.reload(); }
+            }).observe(bar, { attributes: true, attributeFilter: ['style'] });
+        })();
+    </script>
 </body>
 </html>

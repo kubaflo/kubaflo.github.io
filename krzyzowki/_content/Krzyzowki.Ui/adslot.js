@@ -11,10 +11,15 @@
       const r = s.getBoundingClientRect(), c = sc.getBoundingClientRect();
       if (r.width > 0) v = [r.left, r.top, r.width, c.top, c.bottom].map(Math.round).join(',');
     }
-    if (v === last || !window.DotNet) return;
+    // Root cause of the 1.1.0 first-launch error bar: this ran from page load, and on a slow cold first start the call
+    // reached .NET before Blazor had attached the page ("Cannot receive IPC messages when no page is attached").
+    // Only talk to .NET once the game root (.kz) is rendered, which means the page is attached.
+    if (v === last || !window.DotNet || !document.querySelector('.kz')) return;
     last = v;
     const a = v === 'none' ? [0, -1, 0, 0, 0] : v.split(',').map(Number);
-    DotNet.invokeMethodAsync('Krzyzowki.Ui', 'OnBannerRect', ...a).catch(() => { last = ''; });
+    // before Blazor has started, invokeMethodAsync throws synchronously ("No call dispatcher has been set"): try again on the next tick
+    try { DotNet.invokeMethodAsync('Krzyzowki.Ui', 'OnBannerRect', ...a).catch(() => { last = ''; }); }
+    catch { last = ''; }
   }
   const kick = () => { if (!queued) { queued = true; requestAnimationFrame(measure); } };
   document.addEventListener('scroll', kick, true);

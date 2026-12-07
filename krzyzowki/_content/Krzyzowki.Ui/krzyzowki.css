@@ -544,3 +544,76 @@ button.chip { cursor: pointer; font-family: inherit; }
 .bar { padding-top: calc(var(--sat, env(safe-area-inset-top)) + 10px + var(--wct, 0px)); }
 @media (max-height: 760px) { .play .bar { padding-top: calc(var(--sat, env(safe-area-inset-top)) + 4px + var(--wct, 0px)); } }
 .scroll.top { padding-top: calc(var(--sat, env(safe-area-inset-top)) + 12px + var(--wct, 0px)); }
+.btn.noads { align-self: center; margin: 2px auto; min-height: 44px; font-size: 16px; }
+
+/* ---------- 1.2: modes, undo, pencil, contrast, text size ---------- */
+/* text size (Profile): clue bar, menus and dialogs */
+.kz { --tsz: 1; }
+.kz.ts0 { --tsz: .9; } .kz.ts2 { --tsz: 1.15; } .kz.ts3 { --tsz: 1.3; }
+.kz .scroll, .kz .sheet { font-size: calc(var(--fs) * var(--tsz)); }
+.clue { font-size: calc(18px * var(--tsz)); }
+.big .clue { font-size: calc(22px * var(--tsz)); }
+.clue.xxlong { font-size: calc(14px * var(--tsz)); }
+.clue em { font-style: normal; opacity: .85; margin-right: 4px; white-space: nowrap; }
+.tabs4.tsize button { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; }
+
+/* action row: Cofnij, Ołówek (and Czarne in jolka) are one key wide */
+.key.undo, .key.pencil, .key.blackkey { grid-column: span 1; flex-direction: column; gap: 1px; font: 700 11px/1 var(--text) !important; }
+.key.hint, .key.check { grid-column: span 2; }
+.key.del { grid-column: span 2; }
+.kb.jl .key.del { grid-column: span 1; }
+.key.undo:disabled { opacity: .45; }
+.key.pencil.on { background: var(--ink); color: var(--paper); }
+.sqmark { width: 16px; height: 16px; background: var(--ink); display: block; }
+
+/* szyfrokrzyżówka: black squares, numbers in the corner, the number-letter table */
+.cell.blk { background: var(--ink); cursor: default; }
+.cell sub.code { left: 2px; top: 1px; right: auto; bottom: auto; color: var(--mute); font-weight: 700; line-height: 1; }
+.cell.cur sub.code { color: var(--curtext); }
+.keytab { flex: 1; display: flex; flex-wrap: wrap; gap: 3px; max-height: 66px; overflow-y: auto; }
+.keytab span { width: 30px; height: 30px; border: 2px solid var(--ink); display: grid; place-items: center; position: relative; font: 400 14px "ArchivoBlack"; padding-top: 6px; }
+.keytab span small { position: absolute; left: 2px; top: 0; font: 700 9px/1 var(--text); }
+.keytab span.on { background: var(--cur); color: var(--curtext); }
+.keytab span.e { background: #f2f2f2; }
+
+/* logogryf: only the answer rows are drawn, the password column is marked */
+.cw.k-logo { background: transparent; border: none; gap: 2px; }
+.cw.k-logo .cell:not(.void) { box-shadow: 0 0 0 2px var(--ink); }
+.cw.k-logo .cell.hn { background: #FFE680; box-shadow: 0 0 0 2px var(--ink), inset 0 0 0 3px var(--blue); }
+.cw.k-logo .cell.hn.cur { background: var(--cur); }
+.cell.void { background: transparent; cursor: default; }
+
+/* jolka: the player marks black squares */
+.cell.mk { background: var(--ink); }
+.cell.mk.cur { box-shadow: inset 0 0 0 4px var(--cur); }
+.cell.mk.bad { background: var(--red); }
+
+/* pencil letters (guesses) */
+.cell.pen b { color: #8a8a8a !important; font-style: italic; }
+.cell.cur.pen b { color: var(--curtext) !important; opacity: .7; }
+
+/* home: puzzles of the day and the weekly event */
+.modegrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mtile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px; text-align: left; min-height: 104px; }
+.mtile b { font-size: 15px; line-height: 1.1; }
+.mtile small { font-size: 13px; }
+.mtile .qcheck { position: absolute; right: 8px; top: 8px; }
+.mtile.done { background: #E7F7EC; }
+.event { display: flex; flex-direction: column; gap: 8px; border-color: var(--blue); }
+
+/* high contrast */
+.kz.hc { --ink:#000; --paper:#fff; --mute:#000; --clue:#000; --cluetext:#fff; --word:#FFF3A8; --cur:#FFD400; --curtext:#000; --arrow:#000; --track:#bbb; }
+.kz.hc .cw { --gap: 2px; }
+.kz.hc .cell b { color: #000 !important; }
+.kz.hc .cell.rev b { color: #0033cc !important; }
+.kz.hc .cell.pen b { color: #666 !important; }
+.kz.hc .clue { background: #000; color: #FFD400; }
+.kz.hc .muted { color: #000; }
+.kz.hc .key { border-width: 3px; }
+.key.hint, .key.check { font-size: 14px !important; gap: 2px; }
+.key.hint .ico { display: none; }
+@media (min-width: 420px) { .key.hint .ico { display: inline; } .key.hint, .key.check { font-size: 16px !important; } }
+.mtile b { hyphens: manual; overflow-wrap: anywhere; }
+.keytab { max-height: 100px; gap: 2px; }
+.keytab span { width: 28px; height: 30px; }
+.clue small { white-space: nowrap; }
