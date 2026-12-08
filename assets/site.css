@@ -155,10 +155,9 @@ nav.top .links a:hover{text-decoration:underline;text-underline-offset:4px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .media.shot{background:var(--c)}
-.media.shot.port img{position:absolute;left:50%;top:40px;width:58%;height:auto;max-width:260px;transform:translateX(-50%) rotate(-4deg);border-radius:16px;box-shadow:0 20px 50px #0006;object-fit:initial;inset:auto}
-.card .media.shot.port>img{inset:auto;left:50%;top:40px;height:auto}
+.card .media.shot>img{object-position:50% 22%}
 .screen.shot{border:0;background:none;box-shadow:none;aspect-ratio:auto;transform:none;border-radius:0;overflow:visible}
 .screen.shot img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 30px 70px #0006}
 .screen.shot.port{max-width:330px;justify-self:center}
-.screen.shot.port img{border-radius:28px;transform:rotate(3deg)}
-.more .p.shot{object-position:top}
+.screen.shot.port img{border-radius:24px;transform:rotate(3deg)}
+.more .p.shot{object-position:50% 22%}
