@@ -51,6 +51,15 @@ Every store listing must therefore use **https://kubaflo.github.io** as its deve
 | Kick Clash | Android + iOS (not store-linked) | https://kubaflo.github.io/privacy_policy_kick_clash.html |
 | Capes Up: Hero Party | Android + iOS (not store-linked) | https://kubaflo.github.io/privacy_policy_capes_up.html |
 | Tune Showdown | Android + iOS (not store-linked) | https://kubaflo.github.io/privacy_policy_tune_showdown.html |
+| Ludzie Mówią | iOS 6843823346 + Android com.florekgames.ludziemowia | https://kubaflo.github.io/privacy_policy_ludzie_mowia.html |
+| Na Literę | iOS 6843824854 + Android com.florekgames.nalitere | https://kubaflo.github.io/privacy_policy_na_litere.html |
+| Co Wolisz? | iOS 6844026164 + Android com.florekgames.cowolisz | https://kubaflo.github.io/privacy_policy_co_wolisz.html |
+| Co Widzisz? | iOS 6844033075 + Android com.florekgames.cowidzisz | https://kubaflo.github.io/privacy_policy_co_widzisz.html |
+| Ostatni Zostaje | iOS 6844039921 + Android com.florekgames.ostatnizostaje | https://kubaflo.github.io/privacy_policy_ostatni_zostaje.html |
+| Znasz Polskę? | iOS 6843829536 + Android com.florekgames.znaszpolske | https://kubaflo.github.io/privacy_policy_znasz_polske.html |
+| Krzyżówki | iOS 6841164993 + Android com.florekgames.krzyzowki | https://kubaflo.github.io/privacy_policy_krzyzowki_dnia.html |
+| Promka | iOS 6841735120 + Android pl.promka.app | https://kubaflo.github.io/promka/prywatnosc/ |
+| Bicek: Atlas anatomii 3D | iOS 6841136852 + Android com.kubaflo.corpusanatomia | https://kubaflo.github.io/corpus/privacy/ |
 
 Archived in AdMob, skipped: 2 3 4 Avengers Game, Cebuliada (HeinzelStudio), Jaka To Piosenka ??, Passat w minute #2.
 
