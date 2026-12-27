@@ -1,7 +1,7 @@
 // Keeps the shell and the encrypted files for a start without internet, and shows notifications.
 // Always asks the network first, so a new version arrives with the next online start. Only ciphertext and public files are kept.
-const CACHE = 'studio-admin-v3';
-const SHELL = ['./', 'style.css?v=3', 'theme.js?v=3', 'app.js?v=3', 'logo.svg', 'icon-192.png', 'manifest.webmanifest', 'fonts/montserrat-latin.woff2', 'fonts/montserrat-latin-ext.woff2'];
+const CACHE = 'studio-admin-v4';
+const SHELL = ['./', 'style.css?v=4', 'theme.js?v=4', 'app.js?v=4', 'logo.svg', 'icon-192.png', 'manifest.webmanifest', 'fonts/montserrat-latin.woff2', 'fonts/montserrat-latin-ext.woff2'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('studio-admin-') && n !== CACHE).map(n => caches.delete(n)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {

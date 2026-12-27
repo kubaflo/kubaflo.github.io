@@ -10,7 +10,7 @@ const db = () => new Promise((ok, no) => { const r = indexedDB.open('studio-admi
 const store = async (m, f) => { const d = await db(); return new Promise((ok, no) => { const r = f(d.transaction('k', m).objectStore('k')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); };
 async function get(n) { const r = await fetch(`${n}.bin?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }); if (!r.ok) throw new Error('The data file could not be loaded.'); if (n === 'a') offline = !!r.headers.get('x-from-cache');
   // the first start after an update is not served by the worker yet: keep the encrypted file for a start without internet
-  if (window.caches && !navigator.serviceWorker?.controller) { const c = r.clone(); caches.open('studio-admin-v3').then(k => k.put(new URL(`${n}.bin`, location.href).href, c)).catch(() => { }); }
+  if (window.caches && !navigator.serviceWorker?.controller) { const c = r.clone(); caches.open('studio-admin-v4').then(k => k.put(new URL(`${n}.bin`, location.href).href, c)).catch(() => { }); }
   return new Uint8Array(await r.arrayBuffer()); }
 async function derive(pw, salt) { const m = await crypto.subtle.importKey('raw', enc.encode(pw.replace(/[\s-]/g, '').toUpperCase()), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); }
 async function open(n, u, k) {
@@ -171,7 +171,7 @@ function pushBox() {
 async function push() {
   const el = $('#push'); try {
     if (await Notification.requestPermission() !== 'granted') { el.innerHTML = '<p>Notifications are blocked for this page. Allow them in the settings of this device, then try again.</p>'; return; }
-    const r = await navigator.serviceWorker.ready; const key = Uint8Array.from(atob(A.push.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const r = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('this browser does not allow it. On an iPhone, use the page from the Home Screen.')), 8000))]); const key = Uint8Array.from(atob(A.push.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
     const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     el.innerHTML = `<p>One step left. Copy this code, then run the command below in Terminal on the studio Mac. The clipboard is shared between iPhone and Mac.</p><textarea readonly aria-label="Code">${esc(JSON.stringify(s))}</textarea><div class="acts"><button class="btn" data-act="copy">Copy the code</button></div><p><code>~/Library/Application\\ Support/StudioAdmin/add-phone</code></p><p class="sm">Treat the code like a password: whoever has it can send messages to this device.</p>`;
   } catch (e) { el.innerHTML = `<p>That did not work: ${esc(e.message)}</p>`; }
