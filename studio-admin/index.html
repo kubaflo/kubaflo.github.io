@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Studio admin</title>
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: https://*.mzstatic.com https://play-lh.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Studio">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main id="lock" class="lock" hidden>
+  <form id="f">
+    <img src="icon-192.png" width="56" height="56" alt="">
+    <h1>Studio admin</h1>
+    <p>Private page. Enter the passphrase to open it.</p>
+    <input type="text" name="username" value="studio-admin" autocomplete="username" hidden>
+    <label for="pw">Passphrase</label>
+    <input id="pw" type="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" required>
+    <label class="check"><input id="keep" type="checkbox" checked> Stay unlocked on this device</label>
+    <button id="go">Unlock</button>
+    <p id="err" role="alert"></p>
+  </form>
+</main>
+<div id="app" hidden></div>
+<div id="toast" role="status" hidden></div>
+<noscript>This page needs JavaScript.</noscript>
+<script src="app.js?v=1" type="module"></script>
+</body>
+</html>
