@@ -1,0 +1,2 @@
+// Runs before the page is drawn: light or dark, as chosen here or as the device is set.
+(function () { var t; try { t = JSON.parse(localStorage.getItem('sa.theme')); } catch (e) { } var d = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; document.documentElement.classList.toggle('dark', d); document.querySelector('meta[name=theme-color]').content = d ? '#111111' : '#ffffff'; })();
