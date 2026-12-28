@@ -43,7 +43,7 @@ nav.top .links a:hover{text-decoration:underline;text-underline-offset:4px}
 
 /* ticker */
 .ticker{display:flex;padding:22px 0;overflow:hidden;border-bottom:1px solid #eee}
-.ticker .t{display:flex;gap:18px;padding-right:18px;animation:tk 45s linear infinite;flex:none}
+.ticker .t{display:flex;gap:18px;padding-right:18px;animation:tk var(--tk,45s) linear infinite;flex:none}
 .ticker a{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;white-space:nowrap}
 .ticker img{width:44px;height:44px}
 @keyframes tk{to{transform:translateX(-100%)}}
@@ -161,3 +161,26 @@ nav.top .links a:hover{text-decoration:underline;text-underline-offset:4px}
 .screen.shot.port{max-width:330px;justify-self:center}
 .screen.shot.port img{border-radius:24px;transform:rotate(3deg)}
 .more .p.shot{object-position:50% 22%}
+
+/* search and long list */
+#games .sh{align-items:center}
+.find{flex:1 1 260px;max-width:420px}
+.find input{width:100%;font:700 16px Montserrat,sans-serif;color:var(--ink);background:var(--warm);border:0;border-radius:0;padding:14px 16px;appearance:none;-webkit-appearance:none}
+.find input::placeholder{color:#666}
+#games .tabs{flex-basis:100%}
+.count{font-weight:700;color:#555;margin:-10px 0 14px}
+.none{font-weight:700;padding:30px 0}
+.showall{margin:26px auto 0;border:0;cursor:pointer;font-family:inherit;font-size:16px;padding:16px 26px}
+.showall:not([hidden]){display:flex}
+[data-now]{margin-left:auto}
+@media(max-width:899px){
+  .find{max-width:none;flex-basis:100%}
+  #games .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px;flex-basis:calc(100% + 36px)}
+  #games .tabs::-webkit-scrollbar{display:none}
+  #games .tabs button{flex:none}
+  [data-now]{margin-left:0}
+}
+.card h3,.ghero h1{overflow-wrap:break-word}
+.foot summary{cursor:pointer;font-weight:800;margin-bottom:12px}
+.card .m>div{min-width:0}
+@media(max-width:480px){.card:not(.big):not(.wide) .m{gap:9px;padding:11px 10px}.card:not(.big):not(.wide) .m img{width:34px;height:34px}.card:not(.big):not(.wide) h3{font-size:14.5px}}
