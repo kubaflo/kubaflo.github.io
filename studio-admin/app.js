@@ -3,14 +3,14 @@
 const $ = s => document.querySelector(s), ITER = 1_000_000, enc = new TextEncoder();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('sa.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('sa.' + k, JSON.stringify(v)); } catch { } } };
-let A, B, M, K, offline = false, V = { per: ['y', 'w', 'm'].includes(ls.get('per', 'y')) ? ls.get('per', 'y') : 'y', cur: ls.get('cur', 'USD'), sort: ls.get('sort2', 'y'), f: 'all', q: '' }, prev = 0, page = '', last = '#/';
+let A, B, M, K, offline = false, V = { per: ['y', 'w', 'm'].includes(ls.get('per', 'y')) ? ls.get('per', 'y') : 'y', cur: ls.get('cur', 'USD'), sort: ls.get('sort2', 'y'), f: 'all', q: '', ws: 'all', wf: 'all', wn: '', wq: '' }, prev = 0, page = '', last = '#/';
 
 // ---------- key and files ----------
 const db = () => new Promise((ok, no) => { const r = indexedDB.open('studio-admin', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const store = async (m, f) => { const d = await db(); return new Promise((ok, no) => { const r = f(d.transaction('k', m).objectStore('k')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); };
 async function get(n) { const r = await fetch(`${n}.bin?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }); if (!r.ok) throw new Error('The data file could not be loaded.'); if (n === 'a') offline = !!r.headers.get('x-from-cache');
   // the first start after an update is not served by the worker yet: keep the encrypted file for a start without internet
-  if (window.caches && !navigator.serviceWorker?.controller) { const c = r.clone(); caches.open('studio-admin-v4').then(k => k.put(new URL(`${n}.bin`, location.href).href, c)).catch(() => { }); }
+  if (window.caches && !navigator.serviceWorker?.controller) { const c = r.clone(); caches.open('studio-admin-v5').then(k => k.put(new URL(`${n}.bin`, location.href).href, c)).catch(() => { }); }
   return new Uint8Array(await r.arrayBuffer()); }
 async function derive(pw, salt) { const m = await crypto.subtle.importKey('raw', enc.encode(pw.replace(/[\s-]/g, '').toUpperCase()), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, m, { name: 'AES-GCM', length: 256 }, false, ['decrypt']); }
 async function open(n, u, k) {
@@ -146,6 +146,29 @@ function sources() {
   <section class="t o4"><h2>Good to know</h2><p>The collector runs once an hour on the studio Mac, only while the Mac is on and awake. This file was made ${ft(A.built)}.</p><p>Money is in ${V.cur === 'PLN' ? `Polish zloty, 1 USD is ${A.usdpln.toFixed(4)} zł today` : 'US dollars'}. Purchases in other currencies use the rate of their own day. “7 days” and “30 days” end yesterday, as in AdMob. Days follow Warsaw time for AdMob and Google Play, and California time for Apple.</p><p>AdMob’s all-time total also holds old apps that are no longer listed (${money(all ? all.all - all.listed : 0)}). Crashes: no data yet, not built in so far.</p></section></div></div>`;
 }
 
+// ---------- where: every game in the stores and on the game websites ----------
+const WST = { live: ['Live', 'good'], review: ['In review', 'wait'], draft: ['Draft', ''], refused: ['Refused', 'bad'], paused: ['Paused', 'wait'], preparing: ['Preparing', ''], waiting: ['Waiting for Google’s limit', 'wait'], unknown: ['Unknown', ''], none: ['Not added', 'no'] };
+const wl = s => WST[s] || [String(s), ''], safe = u => /^https:\/\//.test(u || '') ? esc(u) : '', low = s => s[0].toLowerCase() + s.slice(1);
+const cellOf = (g, i) => A.where.games[g.i]?.[i] || { s: 'none' }, needOf = g => A.where.sites.map(s => [s, cellOf(g, s.i).need]).filter(x => x[1]);
+const wHit = (c, f) => f === 'all' || (f === 'update' ? !!c.up : c.s === f);
+function wList() {
+  const q = nz(V.wq), S = A.where.sites; return A.games.filter(g => (!q || nz(`${g.n} ${g.t} ${g.i}`).includes(q)) && (V.wn !== '1' || needOf(g).length) && S.some(s => (V.ws === 'all' || V.ws === s.i) && wHit(cellOf(g, s.i), V.wf))).sort((a, b) => a.n.localeCompare(b.n, 'pl'));
+}
+function wCell(g, s) {
+  const c = cellOf(g, s.i), [l, k] = wl(c.s), pub = c.s === 'live' && safe(c.u), href = pub || (c.s === 'none' ? '' : safe(c.c)), meta = [c.v && 'v' + esc(c.v), c.t && `${fdy(c.t)}${c.b ? ' or earlier' : ''}`].filter(Boolean).join(', ');
+  return `<div class="wc"><span class="wn">${esc(s.n)}</span><div class="wv">${c.s === 'none' ? `<span class="nd">${l}</span>` : `<span class="tag ${k}">${esc(l)}</span>`}${meta ? `<span class="sm mut wm">${meta}</span>` : ''}${c.up ? `<span class="sm wm">Update ${c.up[1] ? 'v' + esc(c.up[1]) + ' ' : ''}${low(esc(wl(c.up[0])[0]))}</span>` : ''}${c.need ? `<span class="sm wm"><b>Needs you:</b> ${esc(c.need)}</span>` : ''}${c.n ? `<details><summary>${c.s === 'refused' ? 'Why?' : 'More'}</summary><p class="sm">${esc(c.n)}${c.t ? '' : ' Date of the answer: not known.'}</p></details>` : ''}</div>${href ? `<a class="wo" href="${href}" target="_blank" rel="noopener noreferrer" aria-label="${pub ? 'Open the public page' : 'Open the console'}: ${esc(g.n)}, ${esc(s.n)}">${pub ? 'Page' : 'Console'}</a>` : ''}</div>`;
+}
+const wTable = () => { const L = wList(), S = A.where.sites; return `<p class="sm mut wcount" role="status">${L.length} of ${A.games.length} shown${V.ws !== 'all' || V.wf !== 'all' || V.wn === '1' || V.wq ? '. <button class="more" data-act="wclear">Show all</button>' : ''}</p>${L.length ? `<div class="wt" data-n="${S.length}"><div class="wg wh" aria-hidden="true"><span>Game</span>${S.map(s => `<span>${esc(s.n)}</span>`).join('')}</div>${L.map(g => `<article class="wg"><h3><a class="gn" href="#/g/${g.i}">${icon(g)}<span>${esc(g.n)}</span></a></h3>${S.map(s => wCell(g, s)).join('')}</article>`).join('')}</div>` : '<p>No game matches.</p>'}`; };
+function where() {
+  if (!A.where) return '<div class="wrap"><section class="t"><h2>Where each game is</h2><p>This list arrives with the next update from the studio Mac.</p></section></div>';
+  const S = A.where.sites, cnt = (s, f) => A.games.filter(g => wHit(cellOf(g, s.i), f)).length, need = A.games.filter(g => needOf(g).length), sn = S.filter(s => s.need), C = ['live', 'review', 'draft', 'refused'], opt = (v, l, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+  const used = Object.keys(WST).filter(f => S.some(s => cnt(s, f)));
+  return `<div class="wrap"><section class="t"><h2>Where each game is</h2><table class="num wtot"><thead><tr><th>Site</th><th>Live</th><th>In review</th><th>Draft</th><th>Refused</th></tr></thead><tbody>${S.map(s => { const rest = [...['paused', 'preparing', 'waiting', 'unknown', 'none'].map(f => [cnt(s, f), low(WST[f][0])]), [cnt(s, 'update'), 'with an update on its way']].filter(x => x[0]).map(x => x.join(' ')); return `<tr><th>${safe(s.c) ? `<a href="${safe(s.c)}" target="_blank" rel="noopener noreferrer">${esc(s.n)}</a>` : esc(s.n)}</th>${C.map(f => { const n = cnt(s, f); return `<td>${n ? `<button data-w="${s.i}" data-wf="${f}" aria-label="${esc(s.n)}, ${WST[f][0]}: ${n}. Show them">${n}</button>` : '0'}</td>`; }).join('')}</tr><tr class="wr"><td colspan="5">${esc(rest.join(', '))}${s.note ? `${rest.length ? '. ' : ''}${esc(s.note)}` : ''}</td></tr>`; }).join('')}</tbody></table>
+  <p class="sm mut">App Store and Google Play update by themselves${src('playConsole')?.hand ? `, except Google’s review states: read by hand, ${asOf('playConsole')}` : ''}. The websites are not automatic: ${A.where.upd ? `the list was last changed by hand on ${ft(A.where.upd)}` : 'no list yet'}.</p></section>
+  ${need.length || sn.length ? `<section class="t"><h2>Needs you</h2>${sn.map(s => `<p><b>${esc(s.n)}:</b> ${esc(s.need)} ${safe(s.c) ? `<a class="more" href="${safe(s.c)}" target="_blank" rel="noopener noreferrer">Open ${esc(s.n)}</a>` : ''}</p>`).join('')}${need.map(g => needOf(g).map(([s, n]) => `<a class="row" ${safe(cellOf(g, s.i).c) ? `href="${safe(cellOf(g, s.i).c)}" target="_blank" rel="noopener noreferrer"` : `href="#/g/${g.i}"`}>${icon(g)}<span><b>${esc(g.n)}</b><br><span class="sm">${esc(n)}</span></span><span class="p sm">Open ${esc(s.n)}</span></a>`).join('')).join('')}</section>` : ''}
+  <section class="t" id="wgames"><h2>Games</h2><div class="tools wtools"><input id="wq" type="search" placeholder="Search games" aria-label="Search games" value="${esc(V.wq)}"><select id="ws" aria-label="Site">${opt('all', 'All sites', V.ws)}${S.map(s => opt(s.i, s.n, V.ws)).join('')}</select><select id="wf" aria-label="Status">${opt('all', 'Any status', V.wf)}${opt('update', 'Update on its way', V.wf)}${used.map(f => opt(f, WST[f][0], V.wf)).join('')}</select><div class="chips"><button data-act="wneed" aria-pressed="${V.wn === '1'}">Needs you ${need.length}</button></div></div><div id="wl">${wTable()}</div></section></div>`;
+}
+
 // ---------- one game ----------
 function detail(id) {
   const g = G(id), all = allOf(g), b = B?.games[id], shots = b ? (b.shots.length ? b.shots : M?.[id]?.shots || []) : null, F = A.feed.filter(f => f[0] === id), P = g.gp, I = g.ios, pl = g.s.gp === 'live', il = g.s.ios === 'live', never = !pl && !il && !all.tot, y = never ? null : figs(range('y'), id), mo = never ? null : figs(range('m'), id), ra = rate(g), T = (A.ai?.suggestions || []).filter(s => s.game === id), has = all.tot != null;
@@ -178,28 +201,31 @@ async function push() {
 }
 
 // ---------- frame ----------
-const PAGES = { '': ['Overview', overview], tips: ['Tips', tips], games: ['Games', games], purchases: ['Purchases', purchases], sources: ['Sources', sources] };
+const PAGES = { '': ['Overview', overview], tips: ['Tips', tips], games: ['Games', games], where: ['Where', where], purchases: ['Purchases', purchases], sources: ['Sources', sources] };
 // colors and widths are set here, because the page's security policy forbids inline styles
-function paint(r) { r.querySelectorAll('[data-c]').forEach(e => { e.style.backgroundColor = e.dataset.c; e.style.color = on(e.dataset.c); }); r.querySelectorAll('[data-w]').forEach(e => { e.style.width = e.dataset.w + 'px'; }); }
+function paint(r) { r.querySelectorAll('[data-c]').forEach(e => { e.style.backgroundColor = e.dataset.c; e.style.color = on(e.dataset.c); }); r.querySelectorAll('.wt').forEach(e => e.style.setProperty('--n', e.dataset.n)); r.querySelectorAll('i[data-w]').forEach(e => { e.style.width = e.dataset.w + 'px'; }); }
 const links = (list, cur) => list.map(k => `<a href="#/${k}"${k === cur ? ' aria-current="page"' : ''}>${PAGES[k][0]}</a>`).join('');
 function render(keep) {
   const [, p = '', id] = location.hash.split('/'), g = p === 'g' && G(id); if (!g) { page = PAGES[p] ? p : ''; last = '#/' + page; }
   const y = scrollY, hand = Object.values(A.src).filter(s => s.hand || s.wait).length, bad = Object.values(A.src).filter(s => s.ok === false).length, dark = document.documentElement.classList.contains('dark');
   if (!g || !$('#app').firstChild || keep) {
-    $('#app').innerHTML = `<nav class="top" aria-label="Main"><a class="brand" href="#/"><img class="logo" src="logo.svg" width="34" height="34" alt="">Studio admin</a><div class="links">${links(['', 'tips', 'games', 'purchases', 'sources'], page)}</div><div class="right"><button class="small" data-set="cur" data-v="${V.cur === 'USD' ? 'PLN' : 'USD'}" aria-label="Currency: ${V.cur}. Switch">${V.cur}</button><button class="small" data-act="theme">${dark ? 'Light' : 'Dark'}</button></div></nav>${offline ? `<p class="off">No connection. These are the numbers of ${ft(A.built)}.</p>` : ''}
-    <div class="fresh"><span>Updated ${ago(A.built)}</span><a href="#/sources">${bad ? `${bad} source${bad > 1 ? 's' : ''} failed` : hand ? `${hand} sources by hand or waiting` : 'All sources automatic'}</a></div>${PAGES[page][1]()}<nav class="tabs" aria-label="Pages">${links(['', 'tips', 'games', 'purchases'], page)}</nav>`; paint($('#app')); if (!g) scrollTo(0, keep ? y : 0);
+    $('#app').innerHTML = `<nav class="top" aria-label="Main"><a class="brand" href="#/"><img class="logo" src="logo.svg" width="34" height="34" alt="">Studio admin</a><div class="links">${links(['', 'tips', 'games', 'where', 'purchases', 'sources'], page)}</div><div class="right"><button class="small" data-set="cur" data-v="${V.cur === 'USD' ? 'PLN' : 'USD'}" aria-label="Currency: ${V.cur}. Switch">${V.cur}</button><button class="small" data-act="theme">${dark ? 'Light' : 'Dark'}</button></div></nav>${offline ? `<p class="off">No connection. These are the numbers of ${ft(A.built)}.</p>` : ''}
+    <div class="fresh"><span>Updated ${ago(A.built)}</span><a href="#/sources">${bad ? `${bad} source${bad > 1 ? 's' : ''} failed` : hand ? `${hand} source${hand > 1 ? 's' : ''} by hand or waiting` : 'All sources automatic'}</a></div>${PAGES[page][1]()}<nav class="tabs" aria-label="Pages">${links(['', 'tips', 'games', 'where', 'purchases'], page)}</nav>`; paint($('#app')); if (!g) scrollTo(0, keep ? y : 0);
   }
   const d = $('#g'), was = !d.hidden, sy = d.scrollTop; if (g) { d.innerHTML = detail(id); paint(d); } d.hidden = $('#shade').hidden = !g; document.body.classList.toggle('open', !!g); $('#app').inert = !!g;
   if (g) { d.scrollTop = keep && was ? sy : 0; if (!keep || !was) d.querySelector('.closebtn').focus({ preventScroll: true }); }
 }
 const close = () => { if (!$('#g').hidden) location.hash = last; };
 const toast = m => { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 6000); };
+const wdraw = () => { const t = $('#wl'); if (t) { t.innerHTML = wTable(); paint(t); } for (const k of ['ws', 'wf']) if ($('#' + k)) $('#' + k).value = V[k]; $('[data-act=wneed]')?.setAttribute('aria-pressed', V.wn === '1'); };
 const redraw = () => { const t = $('#gl'); t.innerHTML = table(page === '' ? 15 : 0); paint(t); };
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-set]'), a = e.target.closest('[data-act]')?.dataset.act, f = e.target.closest('[data-filter]'), d = e.target.closest('g.d'), s = e.target.closest('[data-sort]');
   document.querySelectorAll('.tipbox').forEach(t => t.hidden = true); document.querySelectorAll('g.on').forEach(x => x.classList.remove('on')); if (d) tip(d); if (f) V.f = f.dataset.filter; if (e.target.closest('[data-close]')) close();
   if (s) { V.sort = s.dataset.sort; ls.set('sort2', V.sort); redraw(); if ($('#sort')) $('#sort').value = V.sort; $(`[data-sort=${V.sort}]`)?.focus(); }
   if (b) { V[b.dataset.set] = b.dataset.v; if (!['f', 'more'].includes(b.dataset.set)) ls.set(b.dataset.set, b.dataset.v); render(true); }
+  const w = e.target.closest('button[data-w]'); if (w) { Object.assign(V, { ws: w.dataset.w, wf: w.dataset.wf, wn: '', wq: '' }); $('#wq').value = ''; wdraw(); $('#wgames').scrollIntoView(); }
+  if (a === 'wneed') { V.wn = V.wn === '1' ? '' : '1'; wdraw(); } if (a === 'wclear') { Object.assign(V, { ws: 'all', wf: 'all', wn: '', wq: '' }); $('#wq').value = ''; wdraw(); }
   if (a === 'theme') { const k = document.documentElement.classList.toggle('dark'); ls.set('theme', k ? 'dark' : 'light'); $('meta[name=theme-color]').content = k ? '#111111' : '#ffffff'; render(true); }
   if (a === 'auto') { localStorage.removeItem('sa.theme'); location.reload(); }
   if (a === 'lock') { await store('readwrite', s => s.delete('key')).catch(() => { }); for (const k of await caches?.keys?.() || []) if (k.startsWith('studio-admin-')) { const c = await caches.open(k); for (const r of await c.keys()) if (r.url.endsWith('.bin')) await c.delete(r); } location.hash = ''; location.reload(); } if (a === 'reload') location.reload(); if (a === 'push') push();
@@ -208,7 +234,7 @@ document.addEventListener('click', async e => {
 function tip(d) { const t = d.closest('.chart').querySelector('.tipbox'); document.querySelectorAll('g.on').forEach(x => x.classList.remove('on')); d.classList.add('on'); t.textContent = d.dataset.t; t.hidden = false; const w = t.parentNode.clientWidth, h = t.offsetWidth / 2; t.style.left = Math.min(w - h, Math.max(h, w * d.dataset.x / 100)) + 'px'; }
 document.addEventListener('pointerover', e => { const d = e.target.closest?.('g.d'); if (d && e.pointerType === 'mouse') tip(d); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-document.addEventListener('input', e => { if (e.target.id === 'q') { V.q = e.target.value; redraw(); } if (e.target.id === 'sort') { V.sort = e.target.value; ls.set('sort2', V.sort); redraw(); } });
+document.addEventListener('input', e => { if (e.target.id === 'q') { V.q = e.target.value; redraw(); } if (e.target.id === 'wq') { V.wq = e.target.value; wdraw(); } if (['ws', 'wf'].includes(e.target.id)) { V[e.target.id] = e.target.value; wdraw(); } if (e.target.id === 'sort') { V.sort = e.target.value; ls.set('sort2', V.sort); redraw(); } });
 addEventListener('hashchange', () => A && render());
 
 async function start(k, first) {
@@ -219,7 +245,7 @@ async function start(k, first) {
 }
 async function refresh() {
   if (document.hidden || !A) return; ls.set('active', Date.now()); const was = offline;
-  try { const n = await open('a', await get('a'), K); if (n.built !== A.built || was !== offline) { const c = n.feed.filter(f => f[9] > Date.parse(A.built)).length; A = n; if (!$('#push textarea') && document.activeElement?.id !== 'q') render(true); if (c) toast(`${c} new purchase${c > 1 ? 's' : ''}`); } } catch { }
+  try { const n = await open('a', await get('a'), K); if (n.built !== A.built || was !== offline) { const c = n.feed.filter(f => f[9] > Date.parse(A.built)).length; A = n; if (!$('#push textarea') && !['q', 'wq'].includes(document.activeElement?.id)) render(true); if (c) toast(`${c} new purchase${c > 1 ? 's' : ''}`); } } catch { }
 }
 setInterval(refresh, 5 * 6e4); addEventListener('online', refresh); document.addEventListener('visibilitychange', refresh);
 const ask = m => { $('#lock').hidden = false; $('#err').textContent = m || ''; };
