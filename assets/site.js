@@ -23,29 +23,27 @@
   setLang(start);
   document.querySelectorAll('[data-lang-btn]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.langBtn); }); });
 
-  // Home page: search, categories, "available now" and the short first view.
+  // Home page: search, categories and "available now". Every game is always listed.
   var cards = [].slice.call(document.querySelectorAll('.bento .card'));
   if (cards.length) {
-    var FIRST = 24, all = false, cat = 'all', now = false;
-    var q = document.getElementById('q'), more = document.querySelector('.showall'), none = document.querySelector('.none'), count = document.querySelector('.count');
+    var cat = 'all', now = false;
+    var q = document.getElementById('q'), none = document.querySelector('.none'), count = document.querySelector('.count');
     var plain = function (s) { return s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' '); };
     var text = cards.map(function (c) { return ' ' + plain(c.dataset.q); });
     filter = function () {
-      var w = plain(q.value).split(/\s+/).filter(Boolean), open = all || w.length || cat !== 'all' || now, n = 0;
+      var w = plain(q.value).split(/\s+/).filter(Boolean), n = 0;
       cards.forEach(function (c, i) {
         var ok = (cat === 'all' || c.dataset.cat === cat) && (!now || !c.classList.contains('soon')) && w.every(function (x) { return text[i].indexOf(' ' + x) >= 0; });
         if (ok) n++;
-        c.hidden = !ok || (!open && n > FIRST);
+        c.hidden = !ok;
       });
       var pl = root.lang === 'pl';
-      more.hidden = !!open || n <= FIRST;
       none.hidden = n > 0;
       count.hidden = !(w.length || cat !== 'all' || now) || !n;
       count.textContent = pl ? 'Znalezione gry: ' + n : n + (n === 1 ? ' game' : ' games');
     };
     q.addEventListener('input', filter);
     q.form.addEventListener('submit', function () { q.blur(); });
-    more.addEventListener('click', function () { all = true; filter(); cards[FIRST].focus({ preventScroll: true }); });
     document.querySelectorAll('[data-tab]').forEach(function (b) {
       b.addEventListener('click', function () {
         cat = b.dataset.tab;
